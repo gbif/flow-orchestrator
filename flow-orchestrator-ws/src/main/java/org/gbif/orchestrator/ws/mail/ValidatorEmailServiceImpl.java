@@ -41,8 +41,8 @@ public class ValidatorEmailServiceImpl implements ValidatorEmailService {
 
   private final EmailSender emailSender;
 
-  @Value("${gbif.portal.url}")
-  private final String portalUrl;
+  @Value("${gbif.systemHealth.url}")
+  private final String systemHealthUrl;
 
   @Value("${gbif.validator.url}")
   private final String validatorUrl;
@@ -72,7 +72,7 @@ public class ValidatorEmailServiceImpl implements ValidatorEmailService {
           getNotificationAddresses(validation, user),
           ValidatorTemplateDataModel.modelBuilder()
               .validation(validation)
-              .portalUrl(portalUrl)
+              .systemHealthUrl(systemHealthUrl)
               .validatorUrl(validatorUrl)
               .build(),
           getLocale(user));

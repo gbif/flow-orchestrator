@@ -91,8 +91,11 @@ with permissions on the vhost (configure, write and read on the names below).
       (and `SPRING_MAIL_PASSWORD` if the SMTP server needs one).
 - [ ] Values: start from `helm/flow-orchestrator-ws/values-dev.yaml.example`:
   - `GBIF_API_URL` and `GBIF_APP_KEY` (the app key validator-ws used);
-  - `GBIF_VALIDATOR_URL` (dev `https://old.gbif-dev.org`) and `GBIF_PORTAL_URL` (dev
-    `https://www.gbif-dev.org`): required, no default, the base URL only;
+  - `GBIF_VALIDATOR_URL` (dev `https://old.gbif-dev.org`): required, no default, the base URL
+    only. `GBIF_SYSTEM_HEALTH_URL`, the status page in failure emails, defaults to
+    `https://status.gbif.org/`;
+  - `UPLOAD_WORKING_DIRECTORY`: where uploads land before they are copied into the store. Local
+    disk is fine: the ws removes files older than 5 minutes there (`UPLOAD_CLEANUP_MAX_AGE`);
   - mail and ChecklistBank, as validator-ws had them;
   - `volumes.store`: the **same** volume the archive validator, the validator DwC-A to verbatim
     and the validation analyser use as their archive repository, with an owner the ws can write

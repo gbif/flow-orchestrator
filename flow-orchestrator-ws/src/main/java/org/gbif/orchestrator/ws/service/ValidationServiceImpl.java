@@ -503,6 +503,13 @@ public class ValidationServiceImpl {
   // Internals
   // ---------------------------------------------------------------------------------------------
 
+  /** The validation, if the caller may modify it (its owner, an admin or an app). */
+  public Validation modifiable(UUID key) {
+    Validation validation = stored(key);
+    checkCanModify(validation);
+    return validation;
+  }
+
   private Validation stored(UUID key) {
     return validations
         .get(key)

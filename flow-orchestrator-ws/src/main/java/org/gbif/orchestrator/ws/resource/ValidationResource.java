@@ -18,6 +18,8 @@ import org.gbif.api.model.registry.Dataset;
 import org.gbif.orchestrator.ws.api.Validation;
 import org.gbif.orchestrator.ws.api.ValidationRequest;
 import org.gbif.orchestrator.ws.api.ValidationSearchRequest;
+import org.gbif.orchestrator.ws.jobs.ChecklistbankCheck;
+import org.gbif.orchestrator.ws.jobs.ClbValidationPoller;
 import org.gbif.orchestrator.ws.persistence.WorkflowReader;
 import org.gbif.orchestrator.ws.service.ErrorMapper;
 import org.gbif.orchestrator.ws.service.ValidationServiceImpl;
@@ -74,6 +76,7 @@ public class ValidationResource {
 
   private final ValidationServiceImpl validationService;
   private final WorkflowReader workflowReader;
+  private final ClbValidationPoller clbPoller;
 
   private final ErrorMapper errorMapper;
 
@@ -239,6 +242,32 @@ public class ValidationResource {
   public List<UUID> getRunningValidations(
       @Parameter(description = "Minimum running time in minutes") @RequestParam("min") int min) {
     return validationService.getRunningValidations(min);
+  }
+
+  /**
+   * Asks ChecklistBank now whether the validation's import has ended, instead of waiting for its
+   * callback or the hourly poller. An ended import continues the validation.
+   */
+  @Secured({USER_ROLE, APP_ROLE, IPT_ROLE, ADMIN_ROLE})
+  @Operation(
+      summary = "Check ChecklistBank now",
+      description =
+          "For a validation waiting for ChecklistBank: asks ChecklistBank for the import's status"
+              + " and, if the import has ended, continues the validation as ChecklistBank's"
+              + " callback would. Owner or admin only.")
+  @ApiResponses({
+    @ApiResponse(
+        responseCode = "200",
+        description = "Checked; handedOver tells whether the validation continued",
+        content = @Content(schema = @Schema(implementation = ChecklistbankCheck.class))),
+    @ApiResponse(responseCode = "403", description = "Not the owner or an admin"),
+    @ApiResponse(responseCode = "404", description = "Validation not found"),
+    @ApiResponse(responseCode = "409", description = "Not waiting for ChecklistBank")
+  })
+  @PutMapping(path = "/{key}/checklistbank")
+  public ChecklistbankCheck checkChecklistbank(
+      @Parameter(description = "Validation key") @PathVariable("key") UUID key) {
+    return clbPoller.checkNow(validationService.modifiable(key));
   }
 
   @Hidden

@@ -123,6 +123,17 @@ class ValidationResourceTest {
   }
 
   @Test
+  void checklistbankCheckIsForTheOwnerAndNeedsAWait() throws Exception {
+    UUID key = stored("alice", Status.QUEUED, FileFormat.COLDP);
+    mvc.perform(put("/validation/{key}/checklistbank", key).with(authentication(MALLORY)))
+        .andExpect(status().isForbidden());
+    mvc.perform(put("/validation/{key}/checklistbank", key).with(authentication(ALICE)))
+        .andExpect(status().isConflict());
+    mvc.perform(put("/validation/{key}/checklistbank", UUID.randomUUID()).with(authentication(ALICE)))
+        .andExpect(status().isNotFound());
+  }
+
+  @Test
   void othersCannotCancel() throws Exception {
     UUID key = stored("alice", Status.QUEUED, FileFormat.DWCA);
     mvc.perform(put("/validation/{key}/cancel", key).with(authentication(MALLORY)))

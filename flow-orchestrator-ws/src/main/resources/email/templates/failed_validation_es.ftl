@@ -1,7 +1,6 @@
 <#-- @ftlvariable name="" type="org.gbif.mail.validator.ValidatorTemplateDataModel" -->
 <#include "header.ftl">
 
-<#assign systemHealthUrl>${portalUrl?replace("/+$", "", "r")}/es/system-health</#assign>
 <#assign validationUrl>${validatorUrl?replace("/+$", "", "r")}/es/tools/data-validator/${validation.key}</#assign>
 
 <h5 style="margin: 0 0 20px;padding: 0;font-size: 16px;line-height: 1.25;">Hola ${validation.username},</h5>

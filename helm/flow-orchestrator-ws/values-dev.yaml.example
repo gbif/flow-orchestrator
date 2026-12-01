@@ -39,7 +39,6 @@ settings:
   GBIF_APP_KEY: gbif.validator-ws.dev
   # Links in the emails: the base URL only; the templates add /tools/data-validator/<key>.
   GBIF_VALIDATOR_URL: https://old.gbif-dev.org
-  GBIF_PORTAL_URL: https://www.gbif-dev.org
   MAIL_HOST: smtp.example.org
   MAIL_PORT: "25"
   MAIL_FROM: no-reply@gbif.org

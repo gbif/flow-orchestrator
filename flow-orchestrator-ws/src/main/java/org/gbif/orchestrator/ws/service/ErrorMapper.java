@@ -69,6 +69,10 @@ public class ErrorMapper implements Function<ErrorCode, ResponseStatusException>
         status = HttpStatus.CONFLICT;
         message = "This validation runs in the orchestrator; its status can't be set";
         break;
+      case NOT_WAITING_FOR_CHECKLISTBANK:
+        status = HttpStatus.CONFLICT;
+        message = "This validation is not waiting for ChecklistBank";
+        break;
       case WRONG_KEY_IN_REQUEST:
         status = HttpStatus.BAD_REQUEST;
         message = "Wrong validation key for this url";

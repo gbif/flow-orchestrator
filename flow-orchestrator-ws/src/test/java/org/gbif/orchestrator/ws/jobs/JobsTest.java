@@ -39,11 +39,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @Import(TestBeans.class)
@@ -129,6 +134,50 @@ class JobsTest {
     // ChecklistBank unreachable: keeps waiting for the next run.
     assertEquals(Status.WAITING_FOR_CHECKLISTBANK, status(unreachable));
     assertEquals(0, emails.sent.size());
+  }
+
+  @Test
+  void checkNowLeavesARunningImportAlone() throws Exception {
+    UUID key = stored(Status.QUEUED, null, Duration.ofMinutes(5));
+    service.awaitChecklistbank(wait(key, 21));
+    checklistbank.imports.put(21, JSON.readTree("{\"datasetKey\":21,\"status\":\"matching\"}"));
+
+    ChecklistbankCheck check = poller.checkNow(validations.get(key).orElseThrow());
+
+    assertEquals("matching", check.importStatus());
+    assertFalse(check.handedOver());
+    assertEquals(0, messages.legacy.size());
+    assertEquals(Status.WAITING_FOR_CHECKLISTBANK, status(key));
+  }
+
+  @Test
+  void checkNowHandsAnEndedImportOverRightAway() throws Exception {
+    UUID key = stored(Status.QUEUED, null, Duration.ofMinutes(5));
+    service.awaitChecklistbank(wait(key, 22));
+    checklistbank.imports.put(22, JSON.readTree("{\"datasetKey\":22,\"status\":\"finished\"}"));
+
+    ChecklistbankCheck check = poller.checkNow(validations.get(key).orElseThrow());
+
+    assertTrue(check.handedOver());
+    assertEquals(22, check.clbDatasetKey());
+    PipelinesChecklistValidatorMessage next =
+        (PipelinesChecklistValidatorMessage) messages.legacy.get(0);
+    assertEquals(key, next.getValidationKey());
+    assertEquals(
+        wait(key, 22).header(),
+        OrchestratorJson.mapper().convertValue(next.getStepHeader(), StepHeader.class));
+    assertEquals(Status.RUNNING, status(key));
+  }
+
+  @Test
+  void checkNowRefusesAValidationThatIsNotWaiting() {
+    UUID key = stored(Status.QUEUED, null, Duration.ofMinutes(5));
+
+    ResponseStatusException e =
+        assertThrows(
+            ResponseStatusException.class,
+            () -> poller.checkNow(validations.get(key).orElseThrow()));
+    assertEquals(HttpStatus.CONFLICT, e.getStatusCode());
   }
 
   private static ChecklistbankRequest wait(UUID key, int clbDatasetKey) {

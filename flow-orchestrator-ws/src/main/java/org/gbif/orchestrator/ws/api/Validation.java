@@ -150,6 +150,8 @@ public class Validation {
     NOTIFICATION_EMAILS_MISSING,
     WRONG_KEY_IN_REQUEST,
     /** A legacy status update for a validation whose state the orchestrator owns. */
-    ORCHESTRATED
+    ORCHESTRATED,
+    /** A ChecklistBank check for a validation that isn't waiting for ChecklistBank. */
+    NOT_WAITING_FOR_CHECKLISTBANK
   }
 }

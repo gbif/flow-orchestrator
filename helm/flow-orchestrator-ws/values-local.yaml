@@ -28,7 +28,7 @@ settings:
   CLB_API_URL: http://gbif-api:8080/clb/
   # No data-validator UI locally: links in the emails go nowhere (.invalid never resolves).
   GBIF_VALIDATOR_URL: https://data-validator.local.invalid
-  GBIF_PORTAL_URL: https://portal.local.invalid
+  GBIF_SYSTEM_HEALTH_URL: https://status.local.invalid/
   MAIL_HOST: mailpit
   MAIL_PORT: 1025
   MAIL_FROM: validator@local.test

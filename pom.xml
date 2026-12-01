@@ -74,6 +74,8 @@
 
     <!-- Dependency versions -->
     <spring-boot.version>3.5.8</spring-boot.version>
+    <!-- As validator-ws and registry. -->
+    <spring-boot-admin.version>3.5.6</spring-boot-admin.version>
     <!-- Feature-branch build: VALIDATOR_*DWCDP* StepTypes are not released yet. -->
     <gbif-api.version>2.4.30-FEATURE-ORCHESTRATION-SNAPSHOT</gbif-api.version>
     <!-- Snapshot: needs the builders for confirms, mandatory and dead-lettering (2.1.16). -->
@@ -130,6 +132,11 @@
         <groupId>net.logstash.logback</groupId>
         <artifactId>logstash-logback-encoder</artifactId>
         <version>${net.logstash.logback.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>de.codecentric</groupId>
+        <artifactId>spring-boot-admin-starter-client</artifactId>
+        <version>${spring-boot-admin.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

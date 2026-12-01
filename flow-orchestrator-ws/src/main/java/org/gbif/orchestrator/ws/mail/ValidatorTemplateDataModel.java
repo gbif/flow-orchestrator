@@ -23,16 +23,17 @@ public class ValidatorTemplateDataModel extends BaseTemplateDataModel {
 
   private final Validation validation;
 
-  private final String portalUrl;
+  /** The full URL of GBIF's status page, linked in failure emails. */
+  private final String systemHealthUrl;
 
   private final String validatorUrl;
 
   @Builder(builderMethodName = "modelBuilder")
   public ValidatorTemplateDataModel(
-      String name, Validation validation, String portalUrl, String validatorUrl) {
+      String name, Validation validation, String systemHealthUrl, String validatorUrl) {
     super(name);
     this.validation = validation;
-    this.portalUrl = portalUrl;
+    this.systemHealthUrl = systemHealthUrl;
     this.validatorUrl = validatorUrl;
   }
 }

@@ -39,12 +39,15 @@ secrets:
 
 # Plain settings, as env vars of the packaged application.yml (validator-ws's names where they
 # existed). Empty values are left out, so the application default applies. Required, without a
-# default: GBIF_API_URL, GBIF_APP_KEY, and the base URLs for the email links GBIF_VALIDATOR_URL and
-# GBIF_PORTAL_URL (dev: https://old.gbif-dev.org; the templates add /tools/data-validator/<key>).
+# default: GBIF_API_URL, GBIF_APP_KEY, and GBIF_VALIDATOR_URL, the base URL of the email links (dev:
+# https://old.gbif-dev.org; the templates add /tools/data-validator/<key>).
+# GBIF_SYSTEM_HEALTH_URL is the full URL of the status page in failure emails (default
+# https://status.gbif.org/). UPLOAD_CLEANUP_INTERVAL and UPLOAD_CLEANUP_MAX_AGE (ISO durations,
+# default PT5M) tune the removal of abandoned uploads from the upload working directory.
 settings:
   GBIF_API_URL: ""
   GBIF_APP_KEY: ""
-  GBIF_PORTAL_URL: ""
+  GBIF_SYSTEM_HEALTH_URL: ""
   GBIF_VALIDATOR_URL: ""
   MAIL_HOST: ""
   MAIL_PORT: ""
@@ -56,6 +59,8 @@ settings:
   CLB_CLEANER_HOURS_OLD: ""
   RETENTION_CRON: ""
   RETENTION_KEEP_DAYS: ""
+  UPLOAD_CLEANUP_INTERVAL: ""
+  UPLOAD_CLEANUP_MAX_AGE: ""
   MAX_RUNNING_VALIDATIONS_PER_USER: ""
   UPLOAD_MAX_SIZE: ""
   VALIDATION_URL_ALLOWED_PRIVATE_HOSTS: ""

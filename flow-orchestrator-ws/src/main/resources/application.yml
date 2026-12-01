@@ -15,6 +15,8 @@ spring:
   servlet:
     multipart:
       enabled: true
+      # Where uploads are written while they arrive, before they are copied into the store. Local
+      # to the instance; upload.cleanup removes files left behind (for example by a crash).
       location: ${UPLOAD_WORKING_DIRECTORY:/tmp/flow-orchestrator-ws}
       max-file-size: ${UPLOAD_MAX_SIZE:1GB}
       max-request-size: ${UPLOAD_MAX_SIZE:1GB}
@@ -25,6 +27,15 @@ spring:
 
 # The shared validation store; the pipelines workers read storePath/<validationKey>/.
 storePath: ${STORE_PATH}
+
+# Removes files older than maxAge from the upload working directory
+# (spring.servlet.multipart.location), every interval. Runs on every instance: each has its own.
+# An upload in progress keeps its file's modification time fresh, so only a stalled or abandoned
+# one is removed.
+upload:
+  cleanup:
+    interval: ${UPLOAD_CLEANUP_INTERVAL:PT5M}
+    maxAge: ${UPLOAD_CLEANUP_MAX_AGE:PT5M}
 maxRunningValidationPerUser: ${MAX_RUNNING_VALIDATIONS_PER_USER:3}
 
 validation:
@@ -40,13 +51,15 @@ gbif:
       appKey: ${GBIF_APP_KEY}
       appSecret: ${GBIF_APP_SECRET}
       wrapContent: false
-  # Links in the emails, per environment and without a default, so a deployment cannot send
-  # production links by accident. The base URL only: the templates add
-  # /tools/data-validator/<key> (dev: https://old.gbif-dev.org, prod: https://www.gbif.org).
-  portal:
-    url: ${GBIF_PORTAL_URL}
+  # The data validator UI, for the "see your validation" link in every email. Per environment and
+  # without a default, so a deployment cannot send production links by accident. The base URL
+  # only: the templates add /tools/data-validator/<key> (dev: https://old.gbif-dev.org, prod:
+  # https://www.gbif.org).
   validator:
     url: ${GBIF_VALIDATOR_URL}
+  # GBIF's status page, linked as is in the failure emails. One page for every environment.
+  systemHealth:
+    url: ${GBIF_SYSTEM_HEALTH_URL:https://status.gbif.org/}
   mail:
     from: ${MAIL_FROM:no-reply@gbif.org}
     bcc: ${MAIL_BCC:}
@@ -89,6 +102,11 @@ orchestrator:
         exchange: orchestrator
         routing-key: validation.checklistbank
       checklistbank-queue: orchestrator-ws.validation.checklistbank
+
+# Spring Boot Admin: registration starts only when a URL is set (as validator-ws), for example
+#   spring.boot.admin.client: { url: http://ws.gbif.org, auto-deregistration: true,
+#     instance.metadata.tags.env: dev }
+# or SPRING_BOOT_ADMIN_CLIENT_URL. It sees the endpoints exposed below.
 
 management:
   endpoint:

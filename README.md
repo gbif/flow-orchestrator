@@ -64,9 +64,11 @@ validation tables), sends commands to the engine's `validation` command queue, a
 shared validation store. Its settings keep validator-ws's names where they existed; see
 `flow-orchestrator-ws/src/main/resources/application.yml`. The main ones: `DB_URL`, `DB_USERNAME`,
 `DB_PASSWORD`; `STORE_PATH` (shared store the workers read); `GBIF_API_URL`, `GBIF_APP_KEY`,
-`GBIF_APP_SECRET` (remote authentication and user lookup for emails); `GBIF_VALIDATOR_URL` and
-`GBIF_PORTAL_URL`, the base URLs for the links in the emails (required, no default; dev:
-`https://old.gbif-dev.org`); `MAIL_HOST`, `MAIL_FROM`;
+`GBIF_APP_SECRET` (remote authentication and user lookup for emails); `GBIF_VALIDATOR_URL`, the
+base URL for the links in the emails (required, no default; dev: `https://old.gbif-dev.org`);
+`GBIF_SYSTEM_HEALTH_URL` (the status page in failure emails, default `https://status.gbif.org/`);
+`UPLOAD_WORKING_DIRECTORY` (uploads in progress, cleaned of files older than 5 minutes);
+`MAIL_HOST`, `MAIL_FROM`;
 `CLB_API_URL`, `CLB_API_USER`, `CLB_API_PASSWORD`; `RABBIT_*`. The gateway route `/v1/validation*`
 points at it instead of validator-ws.
 

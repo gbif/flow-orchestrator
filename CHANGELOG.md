@@ -2,6 +2,21 @@
 
 ## 0.0.1 (unreleased)
 
+- ws: `PUT /validation/{key}/checklistbank` (owner or admin) asks ChecklistBank right away
+  whether a waiting validation's import has ended. An ended import (finished, unchanged, canceled
+  or failed) goes to the checklist validator as the callback would; a running one is left alone.
+  Answers `{key, clbDatasetKey, importStatus, handedOver}`; 409 if the validation isn't waiting
+  for ChecklistBank. Useful when the callback goes to another service (validator-ws running side
+  by side).
+- ws: Spring Boot Admin client (3.5.6, as validator-ws and registry). It registers only when
+  `spring.boot.admin.client.url` is set.
+- ws: the failure emails link `GBIF_SYSTEM_HEALTH_URL` as is (default `https://status.gbif.org/`).
+  It replaces `GBIF_PORTAL_URL`, from which validator-ws built `<portal>/system-health` (404 on
+  dev). Remove `GBIF_PORTAL_URL` from deployments.
+- ws: `UploadWorkingDirectoryCleaner` removes files not modified for 5 minutes, and then empty
+  folders, from the upload working directory every 5 minutes (`UPLOAD_CLEANUP_MAX_AGE`,
+  `UPLOAD_CLEANUP_INTERVAL`, ISO durations). It runs on every instance, without ShedLock.
+
 - Round B (B1–B5): every format the validator accepts runs through the engine. Workflows
   `validation-dwca`, `validation-dwca-checklist`, `validation-tabular`, `validation-spreadsheet` and
   `validation-coldp` (chart defaults, checked by `ChartWorkflowsTest`); the ws sends `checklist`

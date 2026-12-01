@@ -21,12 +21,14 @@ import org.gbif.orchestrator.ws.clb.ChecklistbankClient;
 import org.gbif.orchestrator.ws.messaging.ChecklistbankRequest;
 import org.gbif.orchestrator.ws.messaging.Messages;
 import org.gbif.orchestrator.ws.persistence.ValidationRepository;
+import org.gbif.orchestrator.ws.service.ErrorMapper;
 import org.gbif.orchestrator.ws.service.ValidationServiceImpl;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -54,17 +56,24 @@ import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
  * canceled one ends ABORTED; anything else, or an error, ends FAILED.
  *
  * <p>Every due validation is handled (validator-ws only took the first 20 per run).
+ *
+ * <p>{@link #checkNow} does the same for one validation on request (no waiting time), but hands
+ * the import over only once it has ended, so asking early doesn't fail the validation.
  */
 @Component
 public class ClbValidationPoller {
 
   private static final Logger LOG = LoggerFactory.getLogger(ClbValidationPoller.class);
 
+  /** ChecklistBank import states after which nothing changes any more. */
+  private static final Set<String> ENDED = Set.of("finished", "unchanged", "canceled", "failed");
+
   private final ValidationRepository validations;
   private final ValidationServiceImpl service;
   private final ChecklistbankClient checklistbank;
   private final Messages messages;
   private final Clock clock;
+  private final ErrorMapper errorMapper;
   private final int hoursOld;
 
   public ClbValidationPoller(
@@ -73,13 +82,45 @@ public class ClbValidationPoller {
       ChecklistbankClient checklistbank,
       Messages messages,
       Clock clock,
+      ErrorMapper errorMapper,
       @Value("${clb.cleaner.hoursOld}") int hoursOld) {
     this.validations = validations;
     this.service = service;
     this.checklistbank = checklistbank;
     this.messages = messages;
     this.clock = clock;
+    this.errorMapper = errorMapper;
     this.hoursOld = hoursOld;
+  }
+
+  /**
+   * Asks ChecklistBank about one orchestrated validation that waits for it, and hands an ended
+   * import to the checklist validator, as the callback would. A running import is left alone: ask
+   * again later. For testing, or when the callback went elsewhere.
+   */
+  public ChecklistbankCheck checkNow(Validation validation) {
+    Optional<ChecklistbankRequest> wait = service.checklistbankWait(validation);
+    if (wait.isEmpty() || validation.getClbDatasetKey() == null) {
+      throw errorMapper.apply(Validation.ErrorCode.NOT_WAITING_FOR_CHECKLISTBANK);
+    }
+    Optional<JsonNode> latest = checklistbank.latestImport(validation.getClbDatasetKey());
+    String importStatus = latest.map(ChecklistbankClient::status).orElse(null);
+    boolean ended = importStatus != null && ENDED.contains(importStatus.toLowerCase(Locale.ROOT));
+    if (ended) {
+      try {
+        service.forwardChecklistImport(validation, wait.get(), latest.get().toString());
+      } catch (Exception e) {
+        throw new IllegalStateException(
+            "Could not hand the ChecklistBank import of " + validation.getKey() + " over", e);
+      }
+    }
+    LOG.info(
+        "ChecklistBank check of validation {} on request: import {}, handed over: {}",
+        validation.getKey(),
+        importStatus,
+        ended);
+    return new ChecklistbankCheck(
+        validation.getKey(), validation.getClbDatasetKey(), importStatus, ended);
   }
 
   @Scheduled(cron = "${clb.cleaner.cron}")
