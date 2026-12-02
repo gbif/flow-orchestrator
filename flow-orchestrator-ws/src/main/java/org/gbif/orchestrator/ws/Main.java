@@ -32,8 +32,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * <p>Authentication is remote, against the GBIF API, through gbif-common-ws (as validator-ws);
  * its signing and identity filters for registry itself are excluded.
  */
-// Feign is used only through gbif-common-ws client builders; its Spring Cloud auto-configuration
-// needs spring-cloud-commons, which this service does not use.
+// Feign is used only through gbif-common-ws client builders, not through Spring Cloud OpenFeign.
 @SpringBootApplication(
     excludeName = "org.springframework.cloud.openfeign.FeignAutoConfiguration")
 @EnableConfigurationProperties(WsProperties.class)

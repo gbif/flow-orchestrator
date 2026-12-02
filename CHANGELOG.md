@@ -2,6 +2,10 @@
 
 ## 0.0.1 (unreleased)
 
+- ws: the packaged `application.yml` is always kept as the lowest-priority defaults
+  (`PackagedDefaults`, an `EnvironmentPostProcessor`), also when a deployment replaces it with
+  `spring.config.location`. An external configuration only needs the settings it changes; before,
+  a replaced file left settings such as `upload.cleanup.maxAge` unresolved and the ws didn't start.
 - ws: ZooKeeper service discovery (`spring-cloud-starter-zookeeper-discovery`, Spring Cloud
   2025.0.0, ZooKeeper 3.8.1 and Curator 5.5.0 with the patched framework, as registry-ws). Off by
   default; enabled with `spring.cloud.zookeeper.enabled` and `.discovery.enabled`. See
