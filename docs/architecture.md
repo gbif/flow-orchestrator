@@ -239,16 +239,17 @@ sends `checklist` for DwC-A from `meta.xml`'s core row type, so each workflow is
 flow-orchestrator-api → pipelines, analyser → ws and engine. Validations still running on the
 legacy path at deploy time are lost (deploy when idle).
 
-**Open: where flow-orchestrator-ws runs.** ChecklistBank must reach its callback, and the frontend
-reaches it through the gateway (`/v1/validation*`, Varnish).
-- *Kubernetes*, beside the engine and the analyser: the chart's optional Ingress
-  (`flow-orchestrator-ws.<domain>`, upload-sized body limit), plus a Varnish rule to the cluster
-  that strips `/v1` and sets the Host header.
-- *The VM where validator-ws ran:* Varnish, the callback URL and the frontend stay as they are; the
-  VM needs Java 17, the `-shaded` jar, a new `application.yml`, and the shared validation store
-  mounted.
+**Decided (2026-12-01): where flow-orchestrator-ws runs.** As a plain jar where validator-ws ran,
+registered through ZooKeeper service discovery, behind the same gateway; the Helm chart (with its
+optional Ingress) remains for a Kubernetes deployment. It must write to the same validation store
+the workers and the analyser read.
 
-Either way the ws must write to the same validation store the workers and the analyser read.
+**Cut-over, side by side:** the ws first runs next to validator-ws under its own gateway prefix,
+with separate databases and keys. The frontend switches to it first (falling back to validator-ws
+for keys it doesn't know); workers on the legacy path and ChecklistBank's callback keep using
+validator-ws. Then, in one go: stop validator-ws, copy its data
+(`db/migration/validator-ws-data.md`), and move the `/validation*` route and the callback URL to the
+ws. `PUT /validation/{key}/checklistbank` checks ChecklistBank on demand meanwhile.
 
 **B6, after dev has run the new path:** remove the legacy branches and validator-ws clients from
 pipelines (inventory: `ValidationClient`, `ValidatorStatusService`, `Validations`,

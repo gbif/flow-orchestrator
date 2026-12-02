@@ -70,8 +70,9 @@ This caused:
 - **Done and running on dev:** validation of every supported format through the orchestrator
   (Rounds A and B). Tested on dev with DwC-DP and DwC-A uploads.
 - **Still to test on dev:** Taxon-core DwC-A, ColDP, tabular, spreadsheet, and cancel.
-- **Open decision:** whether flow-orchestrator-ws runs on Kubernetes (needs an Ingress and a
-  Varnish rule) or on the VM where validator-ws ran (no routing changes).
+- **Deployment:** flow-orchestrator-ws runs where validator-ws ran, registered through ZooKeeper
+  service discovery, first side by side with validator-ws; the frontend switches to it, then the
+  old data is copied over and validator-ws is stopped.
 - **Work on feature branches:** the changes in pipelines, gbif-api, postal-service and crawler
   are on `feature/orchestration`. They get merged and released before production.
 

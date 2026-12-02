@@ -69,8 +69,29 @@ base URL for the links in the emails (required, no default; dev: `https://old.gb
 `GBIF_SYSTEM_HEALTH_URL` (the status page in failure emails, default `https://status.gbif.org/`);
 `UPLOAD_WORKING_DIRECTORY` (uploads in progress, cleaned of files older than 5 minutes);
 `MAIL_HOST`, `MAIL_FROM`;
-`CLB_API_URL`, `CLB_API_USER`, `CLB_API_PASSWORD`; `RABBIT_*`. The gateway route `/v1/validation*`
-points at it instead of validator-ws.
+`CLB_API_URL`, `CLB_API_USER`, `CLB_API_PASSWORD`; `RABBIT_*`. It serves validator-ws's paths
+(`/validation/...`) at its root, so a gateway route to validator-ws can point at it instead.
+
+Optional integrations, off unless configured:
+- **ZooKeeper service discovery:** with `spring.cloud.zookeeper.enabled`,
+  `spring.cloud.zookeeper.discovery.enabled`, `spring.cloud.zookeeper.connect-string` and
+  `spring.cloud.zookeeper.discovery.root`, the instance registers as `flow-orchestrator-ws` with
+  its host and port, and deregisters on shutdown.
+- **Spring Boot Admin:** registers with the server at `spring.boot.admin.client.url`.
+
+### Health and monitoring
+
+Both services expose Spring Boot Actuator on their HTTP port, without authentication:
+
+| Path | Checks | Use |
+|---|---|---|
+| `/actuator/health/readiness` | The application has started and accepts requests; no external dependencies | Load balancer and gateway probes |
+| `/actuator/health/liveness` | The application is alive | Restart decisions |
+| `/actuator/health` | Also the database, disk space and (ws) the SMTP server | Monitoring and alerts; a mail outage turns it `DOWN` |
+| `/actuator/prometheus`, `/actuator/metrics` | Metrics | Prometheus |
+
+Healthy: HTTP 200 `{"status":"UP"}`; otherwise 503. For a check of the ws's API itself, without
+dependencies: `GET /validation/enumeration/FileFormat` (200).
 
 The DwC-DP analysis report (`GET /validation/{key}/validationreport/1/DWCDP_ANALYSIS`), with
 example responses for mocking, is described in

@@ -3,6 +3,16 @@
 spring:
   application:
     name: flow-orchestrator-ws
+  # ZooKeeper service discovery: the instance registers with its host and port, so deployment and
+  # routing can find it. Off by default (local, Kubernetes, tests). To register:
+  #   spring.cloud.zookeeper: { enabled: true, connect-string: <ensemble>,
+  #     discovery: { enabled: true, root: dev/services } }
+  # The instance registers as spring.application.name.
+  cloud:
+    zookeeper:
+      enabled: false
+      discovery:
+        enabled: false
   # Registry PostgreSQL database, orchestrator schema (the db/ scripts, applied by hand). Connect
   # as the ws role (db/004): it writes only the validation tables.
   datasource:

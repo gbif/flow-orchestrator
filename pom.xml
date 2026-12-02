@@ -76,6 +76,12 @@
     <spring-boot.version>3.5.8</spring-boot.version>
     <!-- As validator-ws and registry. -->
     <spring-boot-admin.version>3.5.6</spring-boot-admin.version>
+    <!-- ZooKeeper service discovery (the ws), pinned as in registry-ws: the patched Curator
+         framework handles reconnection. -->
+    <spring-cloud-dependencies.version>2025.0.0</spring-cloud-dependencies.version>
+    <zookeeper.version>3.8.1</zookeeper.version>
+    <curator.version>5.5.0</curator.version>
+    <curator-framework.version>5.5.0-disable-connectstr-updates</curator-framework.version>
     <!-- Feature-branch build: VALIDATOR_*DWCDP* StepTypes are not released yet. -->
     <gbif-api.version>2.4.30-FEATURE-ORCHESTRATION-SNAPSHOT</gbif-api.version>
     <!-- Snapshot: needs the builders for confirms, mandatory and dead-lettering (2.1.16). -->
@@ -95,6 +101,38 @@
         <version>${spring-boot.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud-dependencies.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.zookeeper</groupId>
+        <artifactId>zookeeper</artifactId>
+        <version>${zookeeper.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.curator</groupId>
+        <artifactId>curator-client</artifactId>
+        <version>${curator.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.curator</groupId>
+        <artifactId>curator-framework</artifactId>
+        <version>${curator-framework.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.curator</groupId>
+        <artifactId>curator-recipes</artifactId>
+        <version>${curator.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.curator</groupId>
+        <artifactId>curator-x-discovery</artifactId>
+        <version>${curator.version}</version>
       </dependency>
       <dependency>
         <groupId>org.junit</groupId>

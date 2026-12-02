@@ -111,6 +111,36 @@ with permissions on the vhost (configure, write and read on the names below).
 - [ ] Ready: `/actuator/health/readiness` is UP, and the log shows it listening for WorkflowFinished
       and the ChecklistBank step requests.
 
+### 5a. Alternative: as a plain jar, with service discovery
+
+The ws also runs outside Kubernetes, as the executable jar
+`flow-orchestrator-ws-<version>-shaded.jar` (classifier `shaded`) with an external
+`application.yml`.
+
+- [ ] Configuration: the settings of section 5 in an `application.yml` next to the jar
+      (`--spring.config.additional-location=file:<dir>/`), or as env vars.
+- [ ] Service discovery (optional): the ws registers in ZooKeeper under its application name,
+      `flow-orchestrator-ws`, when enabled. It is off in the packaged configuration:
+      ```yaml
+      spring:
+        cloud:
+          zookeeper:
+            enabled: true
+            connect-string: <ensemble>
+            discovery:
+              enabled: true
+              root: <env>/services
+      ```
+      Registration only: the ws reads no configuration from ZooKeeper, so no
+      `spring.config.import` is needed. The port is the one it listens on (`server.port`, default
+      8080), so whatever assigns ports can set it.
+- [ ] Health checks for a load balancer or monitoring (all anonymous, on the HTTP port): see the
+      README, "Health and monitoring". For a load balancer, use `/actuator/health/readiness`, or
+      `/validation/enumeration/FileFormat` if actuator is moved to a separate management port.
+- [ ] Spring Boot Admin (optional): set `spring.boot.admin.client.url`.
+- [ ] Routing: the ws serves `/validation/...` at its root. Next to validator-ws, give it its own
+      prefix in the gateway and strip it; at the cut-over, `/validation*` moves to it.
+
 ## 6. DwC-DP analyser (validation instance)
 
 Its chart, with values such as:

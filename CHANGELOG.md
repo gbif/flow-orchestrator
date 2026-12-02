@@ -2,6 +2,10 @@
 
 ## 0.0.1 (unreleased)
 
+- ws: ZooKeeper service discovery (`spring-cloud-starter-zookeeper-discovery`, Spring Cloud
+  2025.0.0, ZooKeeper 3.8.1 and Curator 5.5.0 with the patched framework, as registry-ws). Off by
+  default; enabled with `spring.cloud.zookeeper.enabled` and `.discovery.enabled`. See
+  `docs/deployment.md` 5a and the README's "Health and monitoring".
 - ws: `PUT /validation/{key}/checklistbank` (owner or admin) asks ChecklistBank right away
   whether a waiting validation's import has ended. An ended import (finished, unchanged, canceled
   or failed) goes to the checklist validator as the callback would; a running one is left alone.
