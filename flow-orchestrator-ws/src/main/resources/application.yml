@@ -35,6 +35,16 @@ spring:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:25}
 
+server:
+  # Behind a proxy that adds a path prefix (for example /v1/ or /v1/orchestrator/): links, redirects
+  # and the OpenAPI documentation use the X-Forwarded-Proto, -Host and -Prefix headers it sends.
+  forward-headers-strategy: framework
+
+# The server URL in the OpenAPI documentation ("Try it out"). Empty: the URL the documentation was
+# opened through, including a forwarded prefix.
+openapi:
+  serverUrl: ${OPENAPI_SERVER_URL:}
+
 # The shared validation store; the pipelines workers read storePath/<validationKey>/.
 storePath: ${STORE_PATH}
 

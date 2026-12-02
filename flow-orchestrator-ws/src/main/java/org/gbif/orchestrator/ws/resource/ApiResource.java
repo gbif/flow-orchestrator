@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
@@ -24,7 +25,8 @@ public class ApiResource {
 
   @Hidden
   @GetMapping("/")
-  public void index(HttpServletResponse response) throws Exception {
-    response.sendRedirect("/swagger-ui/index.html");
+  public void index(HttpServletRequest request, HttpServletResponse response) throws Exception {
+    // the context path carries a forwarded prefix (X-Forwarded-Prefix)
+    response.sendRedirect(request.getContextPath() + "/swagger-ui/index.html");
   }
 }

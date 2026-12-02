@@ -39,7 +39,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.servers.Server;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Resource to list the vocabularies/enums used by the validation services. */
@@ -52,11 +51,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
                 "This API allows to validate datasets, EMLs and sequences. It may be of interest to those coding "
                     + "against the API, and can be found in the "
                     + "[validator-ws-client](https://github.com/gbif/pipelines/tree/master/gbif/validator/validator-ws-client) project.",
-            termsOfService = "https://www.gbif.org/terms"),
-    servers = {
-      @Server(url = "https://api.gbif.org/v1/", description = "Production"),
-      @Server(url = "https://api.gbif-test.org/v1/", description = "User testing")
-    })
+            termsOfService = "https://www.gbif.org/terms"))
+// No fixed servers: "Try it out" targets the URL the documentation was opened through (see
+// OpenApiServers), so a test environment never sends requests to production.
 @Tag(
     name = "Enumerations",
     description = "Listing of enums and vocabularies used by validation services")
