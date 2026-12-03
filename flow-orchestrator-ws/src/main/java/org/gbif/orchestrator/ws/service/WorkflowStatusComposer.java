@@ -143,10 +143,11 @@ public class WorkflowStatusComposer {
         ValidationStep.builder()
             .stepType(StepType.VALIDATOR_UPLOAD_ARCHIVE.name())
             .status(Status.FINISHED)
-            .executionOrder(0)
+            .executionOrder(1)
             .build());
     Optional<WorkflowReader.Step> checklistbank = checklistbank(steps);
-    int order = 1;
+    // Numbered from 1, the upload first, as validator-ws did (its workflow levels).
+    int order = 2;
     for (WorkflowReader.Step step : steps) {
       if (isChecklistbank(step)) {
         continue; // shown inside the archive step

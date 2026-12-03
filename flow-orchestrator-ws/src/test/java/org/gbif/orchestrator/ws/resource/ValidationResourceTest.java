@@ -106,6 +106,19 @@ class ValidationResourceTest {
   }
 
   @Test
+  void nestedNullsAreLeftOutAndStepsAreNumberedFromOneAsInValidatorWs() throws Exception {
+    UUID key = stored("alice", Status.QUEUED, FileFormat.DWCDP);
+    UUID run = EngineRows.execution(jdbc, key, "RUNNING", false, null);
+    EngineRows.step(jdbc, run, "VALIDATOR_VALIDATE_DWCDP", 0, "RUNNING", null);
+
+    mvc.perform(get("/validation/{key}", key).with(authentication(ALICE)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.metrics.stepTypes[0].executionOrder").value(1))
+        .andExpect(jsonPath("$.metrics.stepTypes[1].executionOrder").value(2))
+        .andExpect(jsonPath("$.metrics.stepTypes[0].message").doesNotExist());
+  }
+
+  @Test
   void anUnknownValidationIs404() throws Exception {
     mvc.perform(get("/validation/{key}", UUID.randomUUID()).with(authentication(ALICE)))
         .andExpect(status().isNotFound());

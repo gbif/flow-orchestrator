@@ -191,7 +191,7 @@ class ValidationServiceTest {
     assertEquals(
         java.util.Arrays.asList(Status.FINISHED, Status.FINISHED, Status.RUNNING, null),
         steps.stream().map(ValidationStep::getStatus).toList());
-    assertEquals(List.of(0, 1, 2, 3), steps.stream().map(ValidationStep::getExecutionOrder).toList());
+    assertEquals(List.of(1, 2, 3, 4), steps.stream().map(ValidationStep::getExecutionOrder).toList());
   }
 
   @Test

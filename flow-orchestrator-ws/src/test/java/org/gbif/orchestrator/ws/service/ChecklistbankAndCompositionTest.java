@@ -162,7 +162,7 @@ class ChecklistbankAndCompositionTest {
     assertEquals(
         Arrays.asList(Status.FINISHED, Status.WAITING_FOR_CHECKLISTBANK, null),
         steps.stream().map(ValidationStep::getStatus).toList());
-    assertEquals(List.of(0, 1, 2), steps.stream().map(ValidationStep::getExecutionOrder).toList());
+    assertEquals(List.of(1, 2, 3), steps.stream().map(ValidationStep::getExecutionOrder).toList());
   }
 
   @Test

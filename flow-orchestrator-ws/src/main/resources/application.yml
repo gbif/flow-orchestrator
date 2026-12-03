@@ -3,6 +3,10 @@
 spring:
   application:
     name: flow-orchestrator-ws
+  # As validator-ws (gbif-common-ws' default ObjectMapper): null fields are left out at every
+  # level, so the data-validator UI sees the same JSON.
+  jackson:
+    default-property-inclusion: non_null
   # ZooKeeper service discovery: the instance registers with its host and port, so deployment and
   # routing can find it. Off by default (local, Kubernetes, tests). To register:
   #   spring.cloud.zookeeper: { enabled: true, connect-string: <ensemble>,
