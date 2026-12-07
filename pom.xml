@@ -85,10 +85,10 @@
     <zookeeper.version>3.8.1</zookeeper.version>
     <curator.version>5.5.0</curator.version>
     <curator-framework.version>5.5.0-disable-connectstr-updates</curator-framework.version>
-    <!-- Feature-branch build: VALIDATOR_*DWCDP* StepTypes are not released yet. -->
-    <gbif-api.version>2.4.30-FEATURE-ORCHESTRATION-SNAPSHOT</gbif-api.version>
-    <!-- Snapshot: needs the builders for confirms, mandatory and dead-lettering (2.1.16). -->
-    <gbif-postal-service.version>2.1.16-FEATURE-ORCHESTRATION-SNAPSHOT</gbif-postal-service.version>
+    <!-- Common GBIF types only (users, datasets, vocabularies); step types are flow-orchestrator-api's. -->
+    <gbif-api.version>2.4.30</gbif-api.version>
+    <!-- 2.1.16: the builders for confirms, mandatory and dead-lettering, and the step header. -->
+    <gbif-postal-service.version>2.1.16</gbif-postal-service.version>
     <!-- As pipelines, where validator-ws ran: postal-service brings 0.59, whose
          CompressionUtil.decompressFile ignores its keepSubdirectories flag. -->
     <gbif-common.version>0.60</gbif-common.version>

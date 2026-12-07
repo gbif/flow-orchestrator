@@ -18,10 +18,10 @@
   </description>
 
   <dependencies>
-    <!-- Only for StepType. -->
+    <!-- Only for StepType (records and Jackson annotations, nothing else). -->
     <dependency>
       <groupId>org.gbif</groupId>
-      <artifactId>gbif-api</artifactId>
+      <artifactId>flow-orchestrator-api</artifactId>
     </dependency>
 
     <dependency>

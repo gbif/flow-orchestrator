@@ -13,7 +13,7 @@
  */
 package org.gbif.orchestrator.engine;
 
-import org.gbif.api.model.pipelines.StepType;
+import org.gbif.orchestrator.api.step.StepType;
 
 import java.util.List;
 import java.util.Objects;

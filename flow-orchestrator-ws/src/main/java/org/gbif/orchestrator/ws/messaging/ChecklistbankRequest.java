@@ -13,8 +13,8 @@
  */
 package org.gbif.orchestrator.ws.messaging;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.orchestrator.api.step.StepHeader;
+import org.gbif.orchestrator.api.step.StepType;
 
 import java.util.Objects;
 

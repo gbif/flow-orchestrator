@@ -13,9 +13,9 @@
  */
 package org.gbif.orchestrator.app.request;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.common.messaging.api.messages.PipelinesArchiveValidatorMessage;
 import org.gbif.orchestrator.api.step.StepHeader;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.app.json.ContractJson;
 
 import java.util.Map;

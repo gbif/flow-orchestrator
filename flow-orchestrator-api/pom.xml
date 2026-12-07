@@ -32,15 +32,11 @@
       <artifactId>jackson-datatype-jsr310</artifactId>
     </dependency>
 
-    <!--
-      Only for StepType. Provided so that each consumer keeps its own gbif-api version (registry is
-      on an older release). Consumers that deserialize StepType must have a gbif-api version that
-      knows the step types they receive.
-    -->
+    <!-- Test only: checks that StepType's names match gbif-api's. The contracts don't use it. -->
     <dependency>
       <groupId>org.gbif</groupId>
       <artifactId>gbif-api</artifactId>
-      <scope>provided</scope>
+      <scope>test</scope>
     </dependency>
 
     <dependency>

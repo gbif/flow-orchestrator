@@ -13,7 +13,7 @@
  */
 package org.gbif.orchestrator.api.command;
 
-import org.gbif.api.model.pipelines.StepType;
+import org.gbif.orchestrator.api.step.StepType;
 
 import java.time.Instant;
 import java.util.Map;

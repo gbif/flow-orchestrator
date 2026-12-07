@@ -13,7 +13,7 @@
  */
 package org.gbif.orchestrator.engine;
 
-import org.gbif.api.model.pipelines.StepType;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.engine.WorkflowDecision.Action;
 import org.gbif.orchestrator.engine.WorkflowState.Status;
 import org.gbif.orchestrator.engine.WorkflowState.Step;

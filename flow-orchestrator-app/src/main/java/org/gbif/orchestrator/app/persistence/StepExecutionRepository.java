@@ -13,7 +13,7 @@
  */
 package org.gbif.orchestrator.app.persistence;
 
-import org.gbif.api.model.pipelines.StepType;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.engine.WorkflowState.Status;
 
 import java.sql.ResultSet;

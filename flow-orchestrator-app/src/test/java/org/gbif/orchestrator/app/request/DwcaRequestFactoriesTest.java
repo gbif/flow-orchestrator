@@ -13,7 +13,6 @@
  */
 package org.gbif.orchestrator.app.request;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.api.vocabulary.DatasetType;
 import org.gbif.common.messaging.api.messages.PipelinesArchiveValidatorMessage;
 import org.gbif.common.messaging.api.messages.PipelinesBalancerMessage;
@@ -23,6 +22,7 @@ import org.gbif.common.messaging.api.messages.PipelinesVerbatimMessage;
 import org.gbif.orchestrator.api.command.Domain;
 import org.gbif.orchestrator.api.step.OutputKeys;
 import org.gbif.orchestrator.api.step.StepHeader;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.app.json.ContractJson;
 import org.gbif.orchestrator.app.persistence.WorkflowExecution;
 import org.gbif.orchestrator.engine.WorkflowState.Status;

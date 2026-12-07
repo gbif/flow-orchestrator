@@ -13,11 +13,11 @@
  */
 package org.gbif.orchestrator.app.completion;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.orchestrator.api.command.CommandType;
 import org.gbif.orchestrator.api.command.Domain;
 import org.gbif.orchestrator.api.command.WorkflowCommand;
 import org.gbif.orchestrator.api.report.ReportTypes;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.app.command.CommandService;
 import org.gbif.orchestrator.app.json.ContractJson;
 import org.gbif.orchestrator.app.persistence.OutboxMessage;

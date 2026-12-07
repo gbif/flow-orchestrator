@@ -13,10 +13,10 @@
  */
 package org.gbif.orchestrator.app.command;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.orchestrator.api.event.WorkflowFinished;
 import org.gbif.orchestrator.api.event.WorkflowResult;
 import org.gbif.orchestrator.api.step.StepHeader;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.app.config.OrchestratorProperties;
 import org.gbif.orchestrator.app.json.ContractJson;
 import org.gbif.orchestrator.app.persistence.OptimisticConflictException;

@@ -13,8 +13,8 @@
  */
 package org.gbif.orchestrator.app.persistence;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.orchestrator.api.step.Outcome;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.app.json.ContractJson;
 import org.gbif.orchestrator.engine.WorkflowState.Status;
 

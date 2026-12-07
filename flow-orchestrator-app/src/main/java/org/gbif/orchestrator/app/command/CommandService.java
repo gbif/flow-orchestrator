@@ -13,8 +13,8 @@
  */
 package org.gbif.orchestrator.app.command;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.orchestrator.api.command.WorkflowCommand;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.app.config.OrchestratorProperties;
 import org.gbif.orchestrator.app.config.WorkflowDefinition;
 import org.gbif.orchestrator.app.config.WorkflowDefinitions;

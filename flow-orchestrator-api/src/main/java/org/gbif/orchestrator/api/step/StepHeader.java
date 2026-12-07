@@ -13,7 +13,6 @@
  */
 package org.gbif.orchestrator.api.step;
 
-import org.gbif.api.model.pipelines.StepType;
 
 import java.util.Objects;
 import java.util.UUID;

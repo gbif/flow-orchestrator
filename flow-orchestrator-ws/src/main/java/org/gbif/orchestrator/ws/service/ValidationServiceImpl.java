@@ -14,13 +14,13 @@
 package org.gbif.orchestrator.ws.service;
 
 import org.gbif.api.model.common.paging.PagingResponse;
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.api.model.registry.Dataset;
 import org.gbif.common.messaging.api.messages.PipelinesChecklistValidatorMessage;
 import org.gbif.eml.validation.ArchiveMetadata;
 import org.gbif.metadata.eml.parse.DatasetEmlParser;
 import org.gbif.orchestrator.api.event.WorkflowFinished;
 import org.gbif.orchestrator.api.json.OrchestratorJson;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.ws.api.FileFormat;
 import org.gbif.orchestrator.ws.api.Validation;
 import org.gbif.orchestrator.ws.api.Validation.Status;

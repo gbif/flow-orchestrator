@@ -13,8 +13,7 @@
  */
 package org.gbif.orchestrator.ws.service;
 
-import org.gbif.api.model.pipelines.PipelinesWorkflow;
-import org.gbif.api.model.pipelines.StepType;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.ws.api.Metrics;
 import org.gbif.orchestrator.ws.api.Metrics.ValidationStep;
 import org.gbif.orchestrator.ws.api.Validation;
@@ -56,9 +55,9 @@ public class ValidationFactory {
                         ValidationStep.builder()
                             .stepType(StepType.VALIDATOR_UPLOAD_ARCHIVE.name())
                             .status(Status.RUNNING)
-                            .executionOrder(
-                                PipelinesWorkflow.getValidatorWorkflow()
-                                    .getLevel(StepType.VALIDATOR_UPLOAD_ARCHIVE))
+                            // The upload is the root of the validator workflow: level 1, as
+                            // validator-ws numbered it (see WorkflowStatusComposer).
+                            .executionOrder(1)
                             .build()))
                 .build())
         .build();

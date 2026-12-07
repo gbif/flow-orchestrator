@@ -13,7 +13,7 @@
  */
 package org.gbif.orchestrator.ws.service;
 
-import org.gbif.api.model.pipelines.StepType;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.ws.api.Metrics;
 import org.gbif.orchestrator.ws.api.Validation;
 

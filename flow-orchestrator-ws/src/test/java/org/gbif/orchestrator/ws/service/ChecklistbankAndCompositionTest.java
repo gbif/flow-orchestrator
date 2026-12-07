@@ -13,12 +13,12 @@
  */
 package org.gbif.orchestrator.ws.service;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.api.vocabulary.UserRole;
 import org.gbif.common.messaging.api.messages.PipelinesChecklistValidatorMessage;
 import org.gbif.orchestrator.api.json.OrchestratorJson;
 import org.gbif.orchestrator.api.report.ReportTypes;
 import org.gbif.orchestrator.api.step.StepHeader;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.ws.api.FileFormat;
 import org.gbif.orchestrator.ws.api.Metrics;
 import org.gbif.orchestrator.ws.api.Metrics.ValidationStep;

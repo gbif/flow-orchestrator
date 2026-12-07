@@ -19,45 +19,42 @@ database's `orchestrator` schema. Nothing here runs automatically.
      AND status IN ('DOWNLOADING','SUBMITTED','RUNNING','QUEUED','WAITING_FOR_CHECKLISTBANK');
    ```
 
-2. **Copy `validation`.** Enums become text, `notification_emails` (`text[]`) becomes a JSON
-   array, and the json columns become text.
+2. **Copy `validation`** with `validator-ws-data.sh`. It is a dump and load through the machine
+   that runs it, not a database-to-database copy:
 
-   ```sql
-   -- psql, connected to the validator database
-   \copy (SELECT key, source_id, installation_key, to_json(notification_emails)::text,
-                 status::text, file_format::text, username, file, file_size,
-                 clb_dataset_key, clb_validation_message, dataset::text, metrics::text,
-                 created, modified, deleted
-          FROM validation) TO 'validation.csv' WITH (FORMAT csv)
+   1. A `\copy (SELECT …) TO` on the validator database writes every `validation` row to a CSV
+      in a temporary directory on that machine. The SELECT converts the types on the way out:
+      enums become text, `notification_emails` (`text[]`) becomes a JSON array, and the json
+      columns become text.
+   2. In one transaction on the registry database, a `\copy … FROM` loads that CSV into a temp
+      table shaped like `orchestrator.validation`. An `INSERT … ON CONFLICT (key) DO UPDATE` then
+      upserts it into `orchestrator.validation` and prints how many rows were inserted and how
+      many updated.
+   3. Still in that transaction, every row of the temp table is compared column by column with
+      `orchestrator.validation`. If any differs, it rolls back. Otherwise it commits (with
+      `--dry-run`, it always rolls back).
+   4. The CSV is deleted when the script exits.
 
-   -- psql, connected to the registry database, as the orchestrator role
-   \copy orchestrator.validation (key, source_id, installation_key, notification_emails,
-                                  status, file_format, username, file, file_size,
-                                  clb_dataset_key, clb_validation_message, dataset, metrics,
-                                  created, modified, deleted)
-         FROM 'validation.csv' WITH (FORMAT csv)
+   No extension (`dblink`, `postgres_fdw`) or server file access is needed, and the databases
+   don't have to be on the same server. Both connections use ordinary client roles: one that can
+   read `validation`, and the orchestrator role for the registry side.
+
+   Because existing keys are overwritten, the script can be re-run. Do a `--dry-run` first, or
+   copy once early while validator-ws still runs and again at the cutover. Never run it after
+   step 4.
+
+   ```bash
+   db/migration/validator-ws-data.sh --dry-run \
+     "host=<validator-db-host> dbname=<validator-db> user=<validator-user>" \
+     "host=<registry-db-host> dbname=<registry-db> user=orchestrator"
    ```
 
-3. **Copy `validation_report`, if it has rows.** It had no production writer, so it is probably
-   empty (`SELECT count(*) FROM validation_report;`). Its rows become `workflow_report` rows: the
-   validation key is the dataset key, and the report text becomes jsonb.
+   Then run the same command without `--dry-run`. psql asks for the passwords (or uses `~/.pgpass`).
 
-   ```sql
-   -- validator database
-   \copy (SELECT validation_key, attempt, report_type, report, created, modified
-          FROM validation_report) TO 'validation_report.csv' WITH (FORMAT csv)
-
-   -- registry database, as the orchestrator role
-   CREATE TEMP TABLE validation_report_in (
-     validation_key uuid, attempt integer, report_type varchar(64), report text,
-     created timestamptz, modified timestamptz);
-   \copy validation_report_in FROM 'validation_report.csv' WITH (FORMAT csv)
-   INSERT INTO orchestrator.workflow_report
-     (dataset_key, attempt, report_type, report, comment, created, modified)
-   SELECT validation_key, attempt, report_type, report::jsonb, 'Copied from validator-ws',
-          created, modified
-   FROM validation_report_in;
-   ```
+3. **`validation_report`:** nothing to do. The table only existed on an unreleased pipelines
+   branch, so a released validator-ws database doesn't have it. The script stops if it finds one
+   with rows. Copy those by hand into `orchestrator.workflow_report` (validation key as
+   `dataset_key`, report text cast to jsonb).
 
 4. **Start `flow-orchestrator-ws` and point the gateway's `/v1/validation*` route at it.** The
    paths are unchanged, so the data-validator UI and the legacy workers need no change.

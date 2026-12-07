@@ -13,8 +13,8 @@
  */
 package org.gbif.orchestrator.app.persistence;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.orchestrator.api.command.Domain;
+import org.gbif.orchestrator.api.step.StepType;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;

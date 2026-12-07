@@ -304,7 +304,9 @@ through the adapter.
     integrations.
   - `flow-orchestrator-api`: message contracts as plain records (Jackson only, no postal
     annotations). Added in round 2; see section 6a.
-- Steps are identified by gbif-api `StepType`. The engine depends on gbif-api for that enum only.
+- Steps are identified by the orchestrator's own `StepType` (`flow-orchestrator-api`,
+  `org.gbif.orchestrator.api.step`). It lists only the steps a workflow uses, with the same names
+  as gbif-api's `StepType`, so messages and stored rows are unchanged (section 1a).
 - Step type columns in the orchestrator's tables are `varchar`, not a Postgres enum. Registry's
   `pipeline_step_type` enum needs a hand-applied `ALTER TYPE` for every new step; we avoid that.
 
@@ -312,10 +314,7 @@ Maven dependencies between repositories (target; no cycles, and the orchestrator
 on registry, pipelines or the analyser):
 
 ```text
-                        gbif-api  (StepType)
-                           ▲
-                           │
-               flow-orchestrator-api   (commands, completion envelope,
+               flow-orchestrator-api   (step types, commands, completion envelope,
                 ▲        ▲        ▲        ▲      workflow-finished event, report types)
                 │        │        │        │
   flow-orchestrator-app  flow-orchestrator-ws  pipelines  dwc-dp-analyser-service
@@ -323,8 +322,8 @@ on registry, pipelines or the analyser):
    └─ postal-service (transport only)
 ```
 
-**Proposed:** move `StepType` and the workflow model out of the monolithic gbif-api into their
-own artifact. Facts and options are in section 1a.
+The orchestrator owns its step types and workflows; `flow-orchestrator-api` and `-engine` don't
+depend on gbif-api. See section 1a.
 - The old `validator-orchestrator` module is removed from pipelines.
 
 **Open**
@@ -333,7 +332,24 @@ own artifact. Facts and options are in section 1a.
   (`2.4.30-FEATURE-ORCHESTRATION-SNAPSHOT`, `2.1.16-FEATURE-ORCHESTRATION-SNAPSHOT`), because the
   new step types and message fields are not released. Switch to releases once merged.
 
-### 1a. StepType and workflow model in gbif-api (Proposed: extract)
+### 1a. StepType and workflow model (Decided: the orchestrator owns its own)
+
+**Decided (2026-12-07):** `flow-orchestrator-api` has its own `StepType` with only the steps the
+orchestrator's workflows use, and the workflows are the orchestrator's DAG configuration. gbif-api
+is not changed: its `StepType` and `PipelinesWorkflow` stay for the legacy workers and registry.
+
+- The JSON form is the name. Steps the legacy workers also run keep their gbif-api names
+  (checked by `StepTypeTest`), so the wire format, the stored `step_type` columns and the
+  validation responses are unchanged. The orchestrator-only steps (`VALIDATOR_CHECKLISTBANK`,
+  `VALIDATOR_VALIDATE_DWCDP`, `VALIDATOR_DWCDP_STAGE`, `VALIDATOR_DWCDP_TO_VERBATIM`) exist only
+  here; the pipelines workers for them name their step with this enum.
+- A new orchestrated step needs a release of `flow-orchestrator-api`, not of gbif-api. A worker
+  that also reports the step to the legacy history still needs it in gbif-api.
+- Nothing outside the orchestrator needs gbif-api's orchestrator-era step types any more: the
+  pipelines DwC-DP validator callbacks run only for the orchestrator and use this enum. gbif-api
+  still has them; they are unused.
+
+The facts and the earlier proposal below are kept for that review.
 
 Facts:
 
@@ -344,7 +360,7 @@ Facts:
 - About 95 files use it: roughly 75 in pipelines, 12 in registry and 7 in postal-service.
 - Every new step currently needs a gbif-api release plus a hand-applied registry `ALTER TYPE`.
 
-Proposal:
+Earlier proposal (not taken):
 
 - Make gbif-api multi-module and add a small artifact (for example `gbif-api-pipelines`) that
   contains `StepType` and the pipelines model.
@@ -866,11 +882,12 @@ Plain records, serialized with Jackson, carrying no exchange or routing key. Imp
 
 - **Dependencies.**
   - Jackson (annotations, databind, jsr310) at compile scope.
-  - `gbif-api` at **`provided`** scope, used only for `StepType`. Each consumer keeps its own
-    gbif-api version; registry is on an older release.
+  - No gbif-api: `StepType` is the module's own (section 1a). gbif-api is a test dependency
+    only, to check the names match.
   - No Spring and no postal.
-- **Step types.** A receiver must know every `StepType` it deserializes. The orchestrator always
-  has the newest. `WorkflowFinished` deliberately carries no `StepType`, so registry only ever
+- **Step types.** A receiver must know every `StepType` it deserializes, so it needs a
+  `flow-orchestrator-api` release with the steps it is sent. The orchestrator always has the
+  newest. `WorkflowFinished` deliberately carries no `StepType`, so registry only ever
   *sends* step types (in commands).
 - **Compatibility.**
   - Every record has `@JsonIgnoreProperties(ignoreUnknown = true)`, so a newer sender does not

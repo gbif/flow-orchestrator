@@ -13,7 +13,7 @@
  */
 package org.gbif.orchestrator.engine;
 
-import org.gbif.api.model.pipelines.StepType;
+import org.gbif.orchestrator.api.step.StepType;
 import org.gbif.orchestrator.engine.DagDefinition.JoinPolicy;
 import org.gbif.orchestrator.engine.DagDefinition.Node;
 import org.gbif.orchestrator.engine.WorkflowDecision.Kind;

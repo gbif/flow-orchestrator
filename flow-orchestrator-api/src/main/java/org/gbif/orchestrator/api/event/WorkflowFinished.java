@@ -26,8 +26,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  * Published by the orchestrator when a workflow execution reaches a terminal state, for example so
  * registry can notify the user.
  *
- * <p>Deliberately contains no {@code StepType}: receivers may use an older gbif-api that does not
- * know every step type.
+ * <p>Deliberately contains no {@code StepType}: receivers only need the outcome, not the step list
+ * of this orchestrator version.
  *
  * @param workflowId workflow execution id
  * @param domain workflow domain

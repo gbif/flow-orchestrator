@@ -13,9 +13,9 @@
  */
 package org.gbif.orchestrator.app.interpret;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.orchestrator.api.command.Domain;
 import org.gbif.orchestrator.api.step.Report;
+import org.gbif.orchestrator.api.step.StepType;
 
 import java.util.List;
 import java.util.Optional;

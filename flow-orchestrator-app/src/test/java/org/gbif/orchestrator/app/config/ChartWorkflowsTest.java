@@ -13,8 +13,8 @@
  */
 package org.gbif.orchestrator.app.config;
 
-import org.gbif.api.model.pipelines.StepType;
 import org.gbif.orchestrator.api.command.Domain;
+import org.gbif.orchestrator.api.step.StepType;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
