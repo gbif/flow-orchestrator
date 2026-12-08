@@ -212,7 +212,7 @@ sends `checklist` for DwC-A from `meta.xml`'s core row type, so each workflow is
   merged them (`MetricsMerge`), shows the ChecklistBank wait inside the archive step and
   `WAITING_FOR_CHECKLISTBANK`, and numbers the visible steps 0, 1, 2…
 - *pipelines:* new module `sdks/orchestrator-client` (`OrchestratorReplies`, moved from
-  spark-coordinator) used by both coordinators; `--orchestrator-exchange` and
+  spark-coordinator; since 0.0.2 it is `flow-orchestrator-client`) used by both coordinators; `--orchestrator-exchange` and
   `--orchestrator-completion-routing-key` on the CLI steps and the checklist validator. Orchestrator
   mode in the archive validator (validators fill an empty `Validation`, no validator-ws; the
   ChecklistBank submission is awaited, removing the race), in DwC-A to verbatim (outputs: counts,
@@ -304,6 +304,9 @@ through the adapter.
     integrations.
   - `flow-orchestrator-api`: message contracts as plain records (Jackson only, no postal
     annotations). Added in round 2; see section 6a.
+  - `flow-orchestrator-client`: for workers that run orchestrated steps (`OrchestratorReplies`):
+    reads the step header from a postal message and replies with a `StepCompleted`. Depends on
+    `-api` and postal-service. Moved here from pipelines' `sdks/orchestrator-client` (0.0.2).
 - Steps are identified by the orchestrator's own `StepType` (`flow-orchestrator-api`,
   `org.gbif.orchestrator.api.step`). It lists only the steps a workflow uses, with the same names
   as gbif-api's `StepType`, so messages and stored rows are unchanged (section 1a).
@@ -317,10 +320,15 @@ on registry, pipelines or the analyser):
                flow-orchestrator-api   (step types, commands, completion envelope,
                 ▲        ▲        ▲        ▲      workflow-finished event, report types)
                 │        │        │        │
-  flow-orchestrator-app  flow-orchestrator-ws  pipelines  dwc-dp-analyser-service
-   ├─ flow-orchestrator-engine
-   └─ postal-service (transport only)
+  flow-orchestrator-app  flow-orchestrator-ws  │  dwc-dp-analyser-service
+   ├─ flow-orchestrator-engine                 │
+   └─ postal-service (transport only)   flow-orchestrator-client ──► postal-service
+                                                ▲
+                                            pipelines
 ```
+
+postal-service depends on nothing of the orchestrator's: its messages carry the step header as an
+untyped map. Keep it that way (a typed header in postal would make the repositories circular).
 
 The orchestrator owns its step types and workflows; `flow-orchestrator-api` and `-engine` don't
 depend on gbif-api. See section 1a.

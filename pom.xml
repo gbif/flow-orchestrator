@@ -22,6 +22,7 @@
 
   <modules>
     <module>flow-orchestrator-api</module>
+    <module>flow-orchestrator-client</module>
     <module>flow-orchestrator-engine</module>
     <module>flow-orchestrator-app</module>
     <module>flow-orchestrator-ws</module>
@@ -152,6 +153,11 @@
       <dependency>
         <groupId>org.gbif</groupId>
         <artifactId>flow-orchestrator-api</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.gbif</groupId>
+        <artifactId>flow-orchestrator-client</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
