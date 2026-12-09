@@ -72,7 +72,7 @@ always applies underneath an external configuration. The main ones:
 | `GBIF_SYSTEM_HEALTH_URL` | Status page linked in failure emails (default `https://status.gbif.org/`). |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`, `MAIL_BCC` | SMTP and email addresses. |
 | `CLB_API_URL`, `CLB_API_USER`, `CLB_API_PASSWORD` | ChecklistBank, for the import status of checklist validations. |
-| `CLB_CALLBACK_SECRET` | Authenticates ChecklistBank's callbacks: the archive validator's `--clb-callback-secret`. Once set, callbacks without a valid token get 403; unset, they are not authenticated (logged as a warning at startup). |
+| `CLB_CALLBACK_SECRET` | Optional. Authenticates ChecklistBank's callbacks: the archive validator's `--clb-callback-secret`. Once set, callbacks without a valid token get 403; unset (for now), they are not authenticated, logged as a warning at startup. |
 | `OPENAPI_SERVER_URL` | Server URL in the API documentation; default: the URL it is opened through. |
 
 Optional integrations, off unless configured:
