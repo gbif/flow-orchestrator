@@ -13,13 +13,13 @@
  */
 package org.gbif.orchestrator.ws.resource;
 
-import org.gbif.orchestrator.ws.security.ClbCallbackToken;
 import org.gbif.api.vocabulary.UserRole;
 import org.gbif.orchestrator.api.report.ReportTypes;
 import org.gbif.orchestrator.ws.api.FileFormat;
 import org.gbif.orchestrator.ws.api.Validation;
 import org.gbif.orchestrator.ws.api.Validation.Status;
 import org.gbif.orchestrator.ws.persistence.ValidationRepository;
+import org.gbif.orchestrator.ws.security.ClbCallbackToken;
 import org.gbif.orchestrator.ws.support.Archives;
 import org.gbif.orchestrator.ws.support.EngineRows;
 import org.gbif.orchestrator.ws.support.FakeMessages;
