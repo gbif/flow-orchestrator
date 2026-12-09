@@ -27,7 +27,8 @@ rabbit:
   username: guest
 
 # Env vars taken from a Secret: DB_PASSWORD, RABBIT_PASSWORD and GBIF_APP_SECRET are required;
-# CLB_API_PASSWORD and SPRING_MAIL_PASSWORD are optional.
+# CLB_API_PASSWORD, CLB_CALLBACK_SECRET (checks ChecklistBank's callbacks; the archive validator's
+# --clb-callback-secret) and SPRING_MAIL_PASSWORD are optional.
 # Either name an existing Secret with those keys:
 #   existingSecret: flow-orchestrator-ws
 # or let the chart create one from inline values (local use):

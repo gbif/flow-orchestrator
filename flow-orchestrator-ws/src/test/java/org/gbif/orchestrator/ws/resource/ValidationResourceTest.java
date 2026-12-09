@@ -13,6 +13,7 @@
  */
 package org.gbif.orchestrator.ws.resource;
 
+import org.gbif.orchestrator.ws.security.ClbCallbackToken;
 import org.gbif.api.vocabulary.UserRole;
 import org.gbif.orchestrator.api.report.ReportTypes;
 import org.gbif.orchestrator.ws.api.FileFormat;
@@ -49,10 +50,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** The HTTP API in today's shape, through the security filters and JSON serialization. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+@SpringBootTest(
+    webEnvironment = SpringBootTest.WebEnvironment.MOCK,
+    properties = "clb.callback.secret=" + ValidationResourceTest.CLB_SECRET)
 @AutoConfigureMockMvc
 @Import(TestBeans.class)
 class ValidationResourceTest {
+
+  static final String CLB_SECRET = "clb-test-secret";
 
   private static final Authentication ALICE = Users.authentication("alice", UserRole.USER);
   private static final Authentication MALLORY = Users.authentication("mallory", UserRole.USER);
@@ -157,15 +162,45 @@ class ValidationResourceTest {
   }
 
   @Test
-  void theChecklistBankCallbackNeedsNoUser() throws Exception {
+  void theChecklistBankCallbackNeedsNoUserButASignedUrl() throws Exception {
     UUID key = stored("alice", Status.WAITING_FOR_CHECKLISTBANK, FileFormat.COLDP);
     mvc.perform(
-            post("/validation/clbValidationCallback/{key}", key)
+            post(
+                    "/validation/clbValidationCallback/{key}/{token}",
+                    key,
+                    ClbCallbackToken.create(key, CLB_SECRET))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"datasetKey\":7,\"status\":\"finished\"}"))
         .andExpect(status().isNoContent());
     // No ChecklistBank step yet: the import is kept until the engine asks for the wait.
     org.junit.jupiter.api.Assertions.assertTrue(messages.legacy.isEmpty());
+  }
+
+  @Test
+  void anUnsignedOrWronglySignedChecklistBankCallbackIsRejected() throws Exception {
+    UUID key = stored("alice", Status.WAITING_FOR_CHECKLISTBANK, FileFormat.COLDP);
+    String body = "{\"datasetKey\":7,\"status\":\"finished\"}";
+    mvc.perform(
+            post("/validation/clbValidationCallback/{key}", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+        .andExpect(status().isForbidden());
+    mvc.perform(
+            post(
+                    "/validation/clbValidationCallback/{key}/{token}",
+                    key,
+                    ClbCallbackToken.create(UUID.randomUUID(), CLB_SECRET))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+        .andExpect(status().isForbidden());
+    mvc.perform(
+            post(
+                    "/validation/clbValidationCallback/{key}/{token}",
+                    key,
+                    ClbCallbackToken.create(key, "another-secret"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+        .andExpect(status().isForbidden());
   }
 
   @Test

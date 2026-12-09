@@ -21,12 +21,15 @@ import org.gbif.orchestrator.ws.api.ValidationSearchRequest;
 import org.gbif.orchestrator.ws.jobs.ChecklistbankCheck;
 import org.gbif.orchestrator.ws.jobs.ClbValidationPoller;
 import org.gbif.orchestrator.ws.persistence.WorkflowReader;
+import org.gbif.orchestrator.ws.security.ClbCallbackToken;
 import org.gbif.orchestrator.ws.service.ErrorMapper;
 import org.gbif.orchestrator.ws.service.ValidationServiceImpl;
 
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -39,6 +42,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -50,6 +54,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.PostConstruct;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -79,6 +84,17 @@ public class ValidationResource {
   private final ClbValidationPoller clbPoller;
 
   private final ErrorMapper errorMapper;
+
+  /** Authenticates ChecklistBank callbacks; the archive validator's --clb-callback-secret. */
+  @Value("${clb.callback.secret:}")
+  private String clbCallbackSecret;
+
+  @PostConstruct
+  void warnIfCallbackIsUnauthenticated() {
+    if (clbCallbackSecret == null || clbCallbackSecret.isEmpty()) {
+      log.warn("clb.callback.secret is not set, ChecklistBank callbacks are not authenticated");
+    }
+  }
 
   /** Uploads a file and starts the validation process. */
   @Secured({USER_ROLE, APP_ROLE, IPT_ROLE, ADMIN_ROLE})
@@ -270,6 +286,7 @@ public class ValidationResource {
     return clbPoller.checkNow(validationService.modifiable(key));
   }
 
+  /** ChecklistBank callback without a token, only accepted while no callback secret is set. */
   @Hidden
   @PostMapping(
       path = "/clbValidationCallback/{validationKey}",
@@ -277,6 +294,24 @@ public class ValidationResource {
   public void clbValidationCallback(
       @PathVariable("validationKey") UUID validationKey,
       @RequestBody(required = false) JsonNode clbDatasetImport) {
+    clbValidationCallback(validationKey, null, clbDatasetImport);
+  }
+
+  /** ChecklistBank callback; the token authenticates it (see {@link ClbCallbackToken}). */
+  @Hidden
+  @PostMapping(
+      path = "/clbValidationCallback/{validationKey}/{token}",
+      consumes = MediaType.APPLICATION_JSON_VALUE)
+  public void clbValidationCallback(
+      @PathVariable("validationKey") UUID validationKey,
+      @PathVariable("token") String token,
+      @RequestBody(required = false) JsonNode clbDatasetImport) {
+    if (clbCallbackSecret != null
+        && !clbCallbackSecret.isEmpty()
+        && !ClbCallbackToken.isValid(validationKey, token, clbCallbackSecret)) {
+      log.warn("Rejected ChecklistBank callback for validation {}", validationKey);
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid callback token");
+    }
     log.info(
         "ClbValidationCallback import received for validation {}: {} ",
         validationKey,

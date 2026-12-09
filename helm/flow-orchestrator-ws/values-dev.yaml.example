@@ -26,10 +26,12 @@ rabbit:
   username: orchestrator-ws
 
 # A Secret with DB_PASSWORD, RABBIT_PASSWORD and GBIF_APP_SECRET (required), and optionally
-# CLB_API_PASSWORD and SPRING_MAIL_PASSWORD:
+# CLB_API_PASSWORD, CLB_CALLBACK_SECRET (the archive validator's --clb-callback-secret) and
+# SPRING_MAIL_PASSWORD:
 #   kubectl -n <namespace> create secret generic flow-orchestrator-ws \
 #     --from-literal=DB_PASSWORD=... --from-literal=RABBIT_PASSWORD=... \
-#     --from-literal=GBIF_APP_SECRET=... --from-literal=CLB_API_PASSWORD=...
+#     --from-literal=GBIF_APP_SECRET=... --from-literal=CLB_API_PASSWORD=... \
+#     --from-literal=CLB_CALLBACK_SECRET=...
 secrets:
   existingSecret: flow-orchestrator-ws
 

@@ -70,7 +70,9 @@ tables go into the `orchestrator` schema. Registry is not involved in validation
 - **Built from the security-fixed validator-ws:** pipelines branch
   `origin/fix/validator-ownership-and-upload` (`d80a64934a`, gbif/security-issues#46: owner/admin/
   app checks on update, cancel and delete; sanitised upload names; no undeleting; the
-  upload/insert race). The ChecklistBank callback stays unauthenticated by design (`412eddc9e6`).
+  upload/insert race). The ChecklistBank callback needs no user, but its URL carries an HMAC token
+  of the validation key, checked once `CLB_CALLBACK_SECRET` is set, as validator-ws has done since
+  pipelines `f1d9ee926`.
 - **Status and metrics are composed at read time** for orchestrated validations:
   `GET /validation/{key}` builds `status`, `metrics.stepTypes` and `metrics.fileInfos` from the
   workflow tables and reports, in today's response shape, so the data-validator UI is unchanged.

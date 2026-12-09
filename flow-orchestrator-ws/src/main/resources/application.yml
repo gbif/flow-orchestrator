@@ -94,6 +94,10 @@ clb:
     url: ${CLB_API_URL:https://api.checklistbank.org/}
     user: ${CLB_API_USER:}
     password: ${CLB_API_PASSWORD:}
+  callback:
+    # Checks the token on ChecklistBank's callbacks: the archive validator's --clb-callback-secret.
+    # Unset, callbacks are not authenticated.
+    secret: ${CLB_CALLBACK_SECRET:}
   cleaner:
     cron: ${CLB_CLEANER_CRON:0 0 * * * *}
     hoursOld: ${CLB_CLEANER_HOURS_OLD:24}

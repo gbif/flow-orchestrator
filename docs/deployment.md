@@ -87,8 +87,10 @@ with permissions on the vhost (configure, write and read on the names below).
 
 ## 5. Validation API (`helm/flow-orchestrator-ws`)
 
-- [ ] Secret with `DB_PASSWORD`, `RABBIT_PASSWORD`, `GBIF_APP_SECRET`, and `CLB_API_PASSWORD`
-      (and `SPRING_MAIL_PASSWORD` if the SMTP server needs one).
+- [ ] Secret with `DB_PASSWORD`, `RABBIT_PASSWORD`, `GBIF_APP_SECRET`, `CLB_API_PASSWORD` and
+      `CLB_CALLBACK_SECRET` (the archive validator's `--clb-callback-secret`, the value validator-ws
+      has as `validation.clbCallback.secret`), and `SPRING_MAIL_PASSWORD` if the SMTP server needs
+      one.
 - [ ] Values: start from `helm/flow-orchestrator-ws/values-dev.yaml.example`:
   - `GBIF_API_URL` and `GBIF_APP_KEY` (the app key validator-ws used);
   - `GBIF_VALIDATOR_URL` (dev `https://old.gbif-dev.org`): required, no default, the base URL
@@ -163,7 +165,7 @@ in the worker's config):
 
 | Worker (command) | Change |
 |---|---|
-| Archive validator (`pipelines-validator-archive-validator`) | `--validator-only true` (as before); `--archive-repository` = the validation store; `--orchestrator-completion-routing-key validation.step.completed` (new); `--clb-api-url/user/password` as before; `--clb-callback-url` = `<gateway>/v1/validation/clbValidationCallback`, or the ingress directly: `https://flow-orchestrator-ws.<domain>/validation/clbValidationCallback` |
+| Archive validator (`pipelines-validator-archive-validator`) | `--validator-only true` (as before); `--archive-repository` = the validation store; `--orchestrator-completion-routing-key validation.step.completed` (new); `--clb-api-url/user/password` as before; `--clb-callback-url` and `--clb-callback-secret` unchanged (validator-ws, for legacy validations); `--orchestrator-clb-callback-url` (new) = `<gateway>/v1/orchestrator/validation/clbValidationCallback`, or the ingress directly: `https://flow-orchestrator-ws.<domain>/validation/clbValidationCallback`. ChecklistBank then calls back the ws that owns the validation. Both URLs are signed with `--clb-callback-secret`, so flow-orchestrator-ws needs the same value as `CLB_CALLBACK_SECRET`. Unset, every validation is called back on `--clb-callback-url` |
 | Validator DwC-A to verbatim (`validator-verbatim-to-avro-from-dwca`) | `--archive-repository` = the validation store; `--orchestrator-completion-routing-key validation.step.completed` (new) |
 | Checklist validator (`pipelines-validator-checklist-validator`) | `--orchestrator-completion-routing-key validation.step.completed` (new); ChecklistBank settings as before |
 | Balancer (`pipelines-balancer`) | the feature build only (keeps the step header); no new settings |
