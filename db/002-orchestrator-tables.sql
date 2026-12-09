@@ -122,11 +122,11 @@ CREATE TABLE orchestrator.workflow_report (
 -- orchestrator role and grant registry's read access explicitly: the default privileges from 001
 -- only apply to tables the orchestrator role creates itself. PostgreSQL only, so commented out
 -- here (the H2 tests run this file).
---
--- ALTER TABLE orchestrator.workflow_execution OWNER TO orchestrator;
--- ALTER TABLE orchestrator.step_execution     OWNER TO orchestrator;
--- ALTER TABLE orchestrator.step_attempt       OWNER TO orchestrator;
--- ALTER TABLE orchestrator.workflow_command   OWNER TO orchestrator;
--- ALTER TABLE orchestrator.outbox_message     OWNER TO orchestrator;
--- ALTER TABLE orchestrator.workflow_report    OWNER TO orchestrator;
--- GRANT SELECT ON ALL TABLES IN SCHEMA orchestrator TO registry;
+
+ALTER TABLE orchestrator.workflow_execution OWNER TO orchestrator;
+ALTER TABLE orchestrator.step_execution     OWNER TO orchestrator;
+ALTER TABLE orchestrator.step_attempt       OWNER TO orchestrator;
+ALTER TABLE orchestrator.workflow_command   OWNER TO orchestrator;
+ALTER TABLE orchestrator.outbox_message     OWNER TO orchestrator;
+ALTER TABLE orchestrator.workflow_report    OWNER TO orchestrator;
+GRANT SELECT ON ALL TABLES IN SCHEMA orchestrator TO registry;

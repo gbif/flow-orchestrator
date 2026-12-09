@@ -43,7 +43,7 @@ CREATE TABLE orchestrator.shedlock (
 );
 
 -- If an admin ran this script instead of the orchestrator role (PostgreSQL only):
---
--- ALTER TABLE orchestrator.validation OWNER TO orchestrator;
--- ALTER TABLE orchestrator.shedlock   OWNER TO orchestrator;
--- GRANT SELECT ON orchestrator.validation, orchestrator.shedlock TO registry;
+
+ALTER TABLE orchestrator.validation OWNER TO orchestrator;
+ALTER TABLE orchestrator.shedlock   OWNER TO orchestrator;
+GRANT SELECT ON orchestrator.validation, orchestrator.shedlock TO registry;
