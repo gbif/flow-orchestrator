@@ -40,8 +40,8 @@
     </rollback>
   </changeSet>
 
-  <!-- Grants for flow-orchestrator-ws. PostgreSQL only. Role names are placeholders. -->
+  <!-- Ownership and grants (registry, flow-orchestrator-ws). PostgreSQL only. Role names are placeholders. -->
   <changeSet id="orchestrator-4" author="nreibke" runInTransaction="false" ignore="true">
-    <sqlFile path="./004-validation-grants.sql" splitStatements="true" stripComments="true"/>
+    <sqlFile path="./004-grants.sql" splitStatements="true" stripComments="true"/>
   </changeSet>
 </databaseChangeLog>

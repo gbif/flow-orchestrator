@@ -156,7 +156,7 @@ that still hold:
 - **Uploads:** a DwC-DP upload keeps its folders (the folder of the shallowest `datapackage.json`
   becomes the validation's folder); other formats are flattened as before.
 - **Schema:** `db/003-validation-tables.sql` (`orchestrator.validation`, `status` and `file_format`
-  as `varchar`, and `orchestrator.shedlock`); `db/004-validation-grants.sql` (the ws role writes only
+  as `varchar`, and `orchestrator.shedlock`); `db/004-grants.sql` (the ws role writes only
   `validation` and `shedlock`, reads the workflow tables). The scripts are at the repository root so
   both services' H2 tests run them (`NON_KEYWORDS=KEY`). The one-off data copy from validator-ws is
   `db/migration/validator-ws-data.md`.
@@ -704,12 +704,12 @@ Guarantees:
 | Step | File | Run as | Notes |
 |---|---|---|---|
 | 1 | `db/001-orchestrator-schema.sql` | A role that may create schemas | Creates schema `orchestrator` owned by the orchestrator role; `USAGE` and default `SELECT` for registry. PostgreSQL only. Role names are placeholders, so confirm them first. |
-| 2 | `db/002-orchestrator-tables.sql` | The orchestrator role | Creates the six tables (including `workflow_report`), owned by the orchestrator. If an admin ran it instead, apply the commented `OWNER TO` and `GRANT SELECT` lines at the end of the file. |
+| 2 | `db/002-orchestrator-tables.sql` | The orchestrator role | Creates the six tables (including `workflow_report`), owned by the orchestrator. Ownership (`OWNER TO`, in case an admin ran it) and registry's `GRANT SELECT` are in `004-grants.sql`, kept out so the H2 tests can run this file. |
 
 The orchestrator's datasource keeps pointing at the registry database; set `DB_SCHEMA` only if the
 schema is named differently.
 
-Then `003-validation-tables.sql` and `004-validation-grants.sql` (Round A; see
+Then `003-validation-tables.sql` and `004-grants.sql` (Round A; see
 [`deployment.md`](deployment.md)). validator-ws's `validation_report` rows are copied into
 `workflow_report` by the one-off data copy (`db/migration/validator-ws-data.md`). Phase C
 migrates registry 185 rows as `DWCDP_ANALYSIS`, points `DatasetValidationResource` at

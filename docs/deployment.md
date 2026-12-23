@@ -43,7 +43,7 @@ Scripts in `db/`, in order. The role names are placeholders: confirm them for th
       ws's), `registry` (reads).
 - [ ] `001-orchestrator-schema.sql`, as a role that may create schemas.
 - [ ] `002-orchestrator-tables.sql` and `003-validation-tables.sql`, as `orchestrator`.
-- [ ] `004-validation-grants.sql`, as `orchestrator` or an admin.
+- [ ] `004-grants.sql`, as `orchestrator` or an admin.
 - [ ] The validator-ws data copy: [`db/migration/validator-ws-data.md`](../db/migration/validator-ws-data.md)
       (stop validator-ws first, as described there).
 

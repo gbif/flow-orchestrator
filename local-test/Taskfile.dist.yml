@@ -54,7 +54,7 @@ tasks:
         kubectl --context "$KUBE_CONTEXT" -n "$NAMESPACE" create configmap orchestrator-db \
           --from-file=db/00-roles.sql --from-file=db/20-orchestrator-tables.sh \
           --from-file=../db/001-orchestrator-schema.sql --from-file=../db/002-orchestrator-tables.sql \
-          --from-file=../db/003-validation-tables.sql --from-file=../db/004-validation-grants.sql \
+          --from-file=../db/003-validation-tables.sql --from-file=../db/004-grants.sql \
           --dry-run=client -o yaml | kubectl --context "$KUBE_CONTEXT" -n "$NAMESPACE" apply -f -
         kubectl --context "$KUBE_CONTEXT" -n "$NAMESPACE" apply -f k8s/
         for d in postgres rabbitmq gbif-api mailpit; do

@@ -42,8 +42,4 @@ CREATE TABLE orchestrator.shedlock (
   locked_by  varchar(255) NOT NULL
 );
 
--- If an admin ran this script instead of the orchestrator role (PostgreSQL only):
-
-ALTER TABLE orchestrator.validation OWNER TO orchestrator;
-ALTER TABLE orchestrator.shedlock   OWNER TO orchestrator;
-GRANT SELECT ON orchestrator.validation, orchestrator.shedlock TO registry;
+-- Ownership and grants are in 004-grants.sql (PostgreSQL only; the H2 tests run this file).

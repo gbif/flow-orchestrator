@@ -7,4 +7,4 @@ psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
   -c 'SET ROLE orchestrator' \
   -f /orchestrator-db/002-orchestrator-tables.sql \
   -f /orchestrator-db/003-validation-tables.sql \
-  -f /orchestrator-db/004-validation-grants.sql
+  -f /orchestrator-db/004-grants.sql
