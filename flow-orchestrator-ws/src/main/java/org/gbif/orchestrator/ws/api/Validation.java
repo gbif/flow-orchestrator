@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -37,6 +38,11 @@ import lombok.extern.jackson.Jacksonized;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Schema(
+    description =
+        "A validation of an uploaded or downloaded file. While it runs, poll GET /validation/{key}:"
+            + " status and metrics.stepTypes show the progress; once FINISHED, metrics holds the"
+            + " results.")
 public class Validation {
 
   private static final EnumSet<Status> EXECUTING_STATUSES =
@@ -62,12 +68,15 @@ public class Validation {
   }
 
   /** Validation key/identifier. */
+  @Schema(description = "Key of the validation.")
   private UUID key;
 
   /** Identifier at the source. */
+  @Schema(description = "Identifier given by the submitter, for example the IPT resource.")
   private String sourceId;
 
   /** GBIF Installation from where the validation started. */
+  @Schema(description = "GBIF installation the validation was submitted from, if any.")
   private UUID installationKey;
 
   /** Notification email addresses. */
@@ -83,21 +92,36 @@ public class Validation {
   private Date deleted;
 
   /** User that triggered or owns the validation. */
+  @Schema(description = "GBIF user who owns the validation.")
   private String username;
 
   /** File name to be validated. */
+  @Schema(description = "Name of the validated file.")
   private String file;
 
   /** File size in bytes. */
+  @Schema(description = "Size of the validated file in bytes.")
   private Long fileSize;
 
   /** Detected file format. */
+  @Schema(
+      description =
+          "Format detected from the file. It decides the workflow, and so which steps and reports"
+              + " the validation has. For DWCDP, metrics.files only holds the interpreted metrics;"
+              + " the DwC-DP analysis is the DWCDP_ANALYSIS report.")
   private FileFormat fileFormat;
 
   /** Validation status. */
+  @Schema(
+      description =
+          "Overall status. SUBMITTED or DOWNLOADING while the file arrives, then QUEUED, RUNNING"
+              + " and, for checklists, WAITING_FOR_CHECKLISTBANK. It ends FINISHED (also when the"
+              + " data was rejected: see metrics.indexeable and metrics.error), FAILED or ABORTED"
+              + " (cancelled).")
   private Status status;
 
   /** CLB dataset key used only in checklist validations. */
+  @Schema(description = "ChecklistBank dataset key; only for checklist validations.")
   private Integer clbDatasetKey;
 
   /**
@@ -110,6 +134,7 @@ public class Validation {
   @JsonIgnore private Dataset dataset;
 
   /** Validation result. */
+  @Schema(description = "Progress and results of the validation.")
   @Builder.Default private Metrics metrics = Metrics.builder().build();
 
   public static Set<Status> executingStatuses() {

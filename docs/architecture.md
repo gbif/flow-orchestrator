@@ -139,7 +139,8 @@ that still hold:
   `/validation/enumeration` keep their paths and shapes. POSTs answer 201 and void responses 204.
   Security is remote authentication against the GBIF API, with the same roles and the ownership
   checks of the security branch. The validator-api model types now live in the module.
-- **Reports:** `GET /validation/{key}/validationreport/{attempt}/{type}` reads `workflow_report`.
+- **Reports:** `GET /validation/{key}/validationreport/{attempt}/{type}` reads `workflow_report`;
+  `GET /validation/{key}/validationreport/{attempt}` lists the report types stored.
   The PUT counterpart is gone; it had no production caller.
 - **Cancel:** the engine's `CommandType.CANCEL` ends the execution `ABORTED`; pending and
   dispatched steps become `ABORTED` ("Cancelled by <user>"), a `WorkflowFinished` is sent, and a

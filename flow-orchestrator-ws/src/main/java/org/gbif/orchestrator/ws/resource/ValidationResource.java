@@ -16,6 +16,7 @@ package org.gbif.orchestrator.ws.resource;
 import org.gbif.api.model.common.paging.PagingResponse;
 import org.gbif.api.model.registry.Dataset;
 import org.gbif.orchestrator.ws.api.Validation;
+import org.gbif.orchestrator.ws.api.ValidationReportEntry;
 import org.gbif.orchestrator.ws.api.ValidationRequest;
 import org.gbif.orchestrator.ws.api.ValidationSearchRequest;
 import org.gbif.orchestrator.ws.jobs.ChecklistbankCheck;
@@ -49,6 +50,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -141,7 +143,12 @@ public class ValidationResource {
   @Secured({USER_ROLE, APP_ROLE, IPT_ROLE, ADMIN_ROLE})
   @Operation(
       summary = "Get validation details",
-      description = "Retrieve details for a specific validation job.")
+      description =
+          "Returns the validation with its current status and metrics. Poll this while the"
+              + " validation runs: metrics.stepTypes shows each step's progress. Once it has"
+              + " finished, metrics holds the results (files, indexeable, error). The full reports"
+              + " the steps produced, such as the DwC-DP analysis, are listed by"
+              + " GET /validation/{key}/validationreport/1.")
   @ApiResponses({
     @ApiResponse(
         responseCode = "200",
@@ -319,16 +326,69 @@ public class ValidationResource {
     validationService.validateChecklistResults(validationKey, clbDatasetImport);
   }
 
+  /** The reports stored for an attempt of the validation, without their content. */
+  @Secured({USER_ROLE, APP_ROLE, IPT_ROLE, ADMIN_ROLE})
+  @Operation(
+      summary = "List the reports of a validation",
+      description =
+          "Lists the reports the steps of the validation's workflow have produced so far, by"
+              + " report type, without their content. Which reports exist depends on the file"
+              + " format and on how far the workflow got, for example DWCDP_ANALYSIS for a DwC-DP"
+              + " once its analysis ran, ARCHIVE_VALIDATION for a DwC-A, CHECKLIST for a"
+              + " checklist and INTERPRETATION_METRICS once metrics were collected. Fetch one with"
+              + " GET /validation/{key}/validationreport/{attempt}/{reportType}. An unknown"
+              + " validation or attempt gives an empty list.")
+  @ApiResponses({
+    @ApiResponse(
+        responseCode = "200",
+        description = "The reports, ordered by report type; empty if there are none (yet)",
+        content =
+            @Content(
+                array = @ArraySchema(schema = @Schema(implementation = ValidationReportEntry.class))))
+  })
+  @GetMapping(path = "{key}/validationreport/{attempt}")
+  public List<ValidationReportEntry> listValidationReports(
+      @Parameter(description = "Validation key") @PathVariable("key") UUID key,
+      @Parameter(description = "Attempt; validations always have attempt 1", example = "1")
+          @PathVariable("attempt")
+          int attempt) {
+    return workflowReader.reports(key, attempt);
+  }
+
   /**
    * A report of the validation's workflow (for example DWCDP_ANALYSIS or INTERPRETATION_METRICS),
    * as stored by the orchestrator. The former PUT counterpart is gone: reports come from the steps.
    */
   @Secured({USER_ROLE, APP_ROLE, IPT_ROLE, ADMIN_ROLE})
+  @Operation(
+      summary = "Get a report of a validation",
+      description =
+          "Returns one report of the validation's workflow as the step produced it (JSON). The"
+              + " report types of a validation are listed by"
+              + " GET /validation/{key}/validationreport/{attempt}. DWCDP_ANALYSIS is the DwC-DP"
+              + " analyser's full result (validity and per-resource results); the other reports"
+              + " are what the validation's metrics are composed from.")
+  @ApiResponses({
+    @ApiResponse(
+        responseCode = "200",
+        description = "The report",
+        content =
+            @Content(
+                mediaType = MediaType.APPLICATION_JSON_VALUE,
+                schema = @Schema(type = "object"))),
+    @ApiResponse(
+        responseCode = "404",
+        description = "No report of that type for this validation and attempt")
+  })
   @GetMapping(path = "{key}/validationreport/{attempt}/{reportType}")
   public String getValidationReport(
-      @PathVariable("key") UUID key,
-      @PathVariable("attempt") int attempt,
-      @PathVariable("reportType") String reportType) {
+      @Parameter(description = "Validation key") @PathVariable("key") UUID key,
+      @Parameter(description = "Attempt; validations always have attempt 1", example = "1")
+          @PathVariable("attempt")
+          int attempt,
+      @Parameter(description = "Report type, as listed for the validation", example = "DWCDP_ANALYSIS")
+          @PathVariable("reportType")
+          String reportType) {
     return workflowReader
         .report(key, attempt, reportType)
         .orElseThrow(() -> errorMapper.apply(Validation.ErrorCode.NOT_FOUND));

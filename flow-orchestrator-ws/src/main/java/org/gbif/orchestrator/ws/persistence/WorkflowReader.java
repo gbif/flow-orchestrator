@@ -13,6 +13,8 @@
  */
 package org.gbif.orchestrator.ws.persistence;
 
+import org.gbif.orchestrator.ws.api.ValidationReportEntry;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -79,6 +81,25 @@ public class WorkflowReader {
                     rs.getInt("step_order"),
                     rs.getString("status"),
                     rs.getString("reason")))
+        .list();
+  }
+
+  /** The reports of one attempt of the validation, without their content, by report type. */
+  public List<ValidationReportEntry> reports(UUID validationKey, int attempt) {
+    return jdbc.sql(
+            """
+            SELECT report_type, attempt, created, modified FROM workflow_report
+            WHERE dataset_key = :key AND attempt = :attempt ORDER BY report_type
+            """)
+        .param("key", validationKey)
+        .param("attempt", attempt)
+        .query(
+            (rs, row) ->
+                new ValidationReportEntry(
+                    rs.getString("report_type"),
+                    rs.getInt("attempt"),
+                    rs.getTimestamp("created"),
+                    rs.getTimestamp("modified")))
         .list();
   }
 

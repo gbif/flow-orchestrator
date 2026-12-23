@@ -22,26 +22,42 @@ database's `orchestrator` schema. Nothing here runs automatically.
 2. **Copy `validation`** with `validator-ws-data.sh`. It is a dump and load through the machine
    that runs it, not a database-to-database copy:
 
-   1. A `\copy (SELECT …) TO` on the validator database writes every `validation` row to a CSV
-      in a temporary directory on that machine. The SELECT converts the types on the way out:
-      enums become text, `notification_emails` (`text[]`) becomes a JSON array, and the json
-      columns become text.
-   2. In one transaction on the registry database, a `\copy … FROM` loads that CSV into a temp
+   1. It reads the latest `greatest(modified, deleted)` already in `orchestrator.validation` and
+      subtracts one hour. That is where this run starts. If the table is empty, or with `--full`,
+      it copies everything.
+   2. A `\copy (SELECT …) TO` on the validator database writes the `validation` rows created,
+      changed or deleted since then to a CSV in a temporary directory on that machine. It writes
+      the total row count to a second file. Both come from one snapshot, so validator-ws can keep
+      running. The SELECT converts the types on the way out: enums become text,
+      `notification_emails` (`text[]`) becomes a JSON array, and the json columns become text.
+   3. In one transaction on the registry database, a `\copy … FROM` loads that CSV into a temp
       table shaped like `orchestrator.validation`. An `INSERT … ON CONFLICT (key) DO UPDATE` then
-      upserts it into `orchestrator.validation` and prints how many rows were inserted and how
-      many updated.
-   3. Still in that transaction, every row of the temp table is compared column by column with
-      `orchestrator.validation`. If any differs, it rolls back. Otherwise it commits (with
-      `--dry-run`, it always rolls back).
-   4. The CSV is deleted when the script exits.
+      upserts it into `orchestrator.validation`, skipping rows that are already identical, and
+      prints how many were inserted, updated and left unchanged.
+   4. Still in that transaction, every row of the temp table is compared column by column with
+      `orchestrator.validation`, and the total row count is compared with the validator
+      database's. If anything differs, it rolls back. Otherwise it commits (with `--dry-run`, it
+      always rolls back).
+   5. The temporary files are deleted when the script exits.
 
    No extension (`dblink`, `postgres_fdw`) or server file access is needed, and the databases
    don't have to be on the same server. Both connections use ordinary client roles: one that can
-   read `validation`, and the orchestrator role for the registry side.
+   read `validation`, and the orchestrator role for the registry side. psql connects to the
+   registry database twice (first to find the starting point), so use `~/.pgpass` or expect three
+   password prompts.
 
-   Because existing keys are overwritten, the script can be re-run. Do a `--dry-run` first, or
-   copy once early while validator-ws still runs and again at the cutover. Never run it after
-   step 4.
+   **Copy early, then again at the cutover.** The first run copies all the history, years of it
+   in production, so do it while validator-ws still runs. Retention never removes rows. It only
+   sets `deleted` (the files are gone, but the report still shows), so every row is copied and
+   `GET /v1/validation/{key}` keeps working for old keys. Once deleted, a row never changes again.
+   The run at the cutover therefore only copies what changed since the previous run: every write
+   of validator-ws sets `modified`, except delete, which only sets `deleted`. The hour of overlap
+   is there because validator-ws stamps a row with the start of its transaction, so a row can
+   commit after a later stamp has already been copied. Rows copied twice are harmless.
+
+   If the count check fails, run again with `--full`. Do a `--dry-run` before each real run.
+   Never run it after step 4: it would overwrite what flow-orchestrator-ws has written since, and
+   the count check would fail on the new service's rows anyway.
 
    ```bash
    db/migration/validator-ws-data.sh --dry-run \

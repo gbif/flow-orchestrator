@@ -48,9 +48,18 @@ import io.swagger.v3.oas.annotations.tags.Tag;
             title = "Validator API",
             version = "v1",
             description =
-                "This API allows to validate datasets, EMLs and sequences. It may be of interest to those coding "
-                    + "against the API, and can be found in the "
-                    + "[validator-ws-client](https://github.com/gbif/pipelines/tree/master/gbif/validator/validator-ws-client) project.",
+                "Validates datasets (DwC-A, DwC-DP, ColDP, CSV and spreadsheets), EML documents"
+                    + " and sequences before they are published to GBIF.\n\n"
+                    + "A dataset validation runs asynchronously: submit a file (POST /validation) or"
+                    + " a URL (POST /validation/url), then poll GET /validation/{key} until its"
+                    + " status is FINISHED, FAILED or ABORTED. The steps the validation goes"
+                    + " through depend on the detected file format. Besides the summary in"
+                    + " metrics, each step's full report can be read from"
+                    + " GET /validation/{key}/validationreport/1 (list) and"
+                    + " GET /validation/{key}/validationreport/1/{reportType}.\n\n"
+                    + "Most operations need a GBIF account (HTTP Basic authentication). Listing"
+                    + " returns the user's own validations; only the owner or an admin can change,"
+                    + " cancel or delete one.",
             termsOfService = "https://www.gbif.org/terms"))
 // No fixed servers: "Try it out" targets the URL the documentation was opened through (see
 // OpenApiServers), so a test environment never sends requests to production.

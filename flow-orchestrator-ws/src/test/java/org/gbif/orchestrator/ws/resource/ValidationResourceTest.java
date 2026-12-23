@@ -219,6 +219,24 @@ class ValidationResourceTest {
   }
 
   @Test
+  void workflowReportsAreListedByType() throws Exception {
+    UUID key = stored("alice", Status.QUEUED, FileFormat.DWCDP);
+    EngineRows.report(jdbc, key, ReportTypes.INTERPRETATION_METRICS, "{\"files\":[]}");
+    EngineRows.report(jdbc, key, ReportTypes.DWCDP_ANALYSIS, "{\"metadata\":{\"isValid\":true}}");
+
+    mvc.perform(get("/validation/{key}/validationreport/1", key).with(authentication(ALICE)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(2))
+        .andExpect(jsonPath("$[0].reportType").value(ReportTypes.DWCDP_ANALYSIS))
+        .andExpect(jsonPath("$[0].attempt").value(1))
+        .andExpect(jsonPath("$[0].created").exists())
+        .andExpect(jsonPath("$[1].reportType").value(ReportTypes.INTERPRETATION_METRICS));
+    mvc.perform(get("/validation/{key}/validationreport/2", key).with(authentication(ALICE)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(0));
+  }
+
+  @Test
   void emlIsValidatedWithTheSharedLibrary() throws Exception {
     String eml =
         "<eml:eml xmlns:eml=\"https://eml.ecoinformatics.org/eml-2.2.0\""
