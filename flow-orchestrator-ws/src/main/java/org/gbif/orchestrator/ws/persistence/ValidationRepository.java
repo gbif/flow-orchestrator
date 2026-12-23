@@ -13,7 +13,9 @@
  */
 package org.gbif.orchestrator.ws.persistence;
 
+import org.gbif.api.jackson.LicenseSerde;
 import org.gbif.api.model.registry.Dataset;
+import org.gbif.api.vocabulary.License;
 import org.gbif.orchestrator.ws.api.FileFormat;
 import org.gbif.orchestrator.ws.api.Metrics;
 import org.gbif.orchestrator.ws.api.Validation;
@@ -41,6 +43,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 
 /**
  * The {@code validation} table (formerly validator-ws's MyBatis {@code ValidationMapper}).
@@ -71,7 +74,12 @@ public class ValidationRepository {
     this.json =
         new ObjectMapper()
             .findAndRegisterModules()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            // dataset.license is stored as an enum name or, as the GBIF API writes it, a licence
+            // URL (rows written by validator-ws); read both.
+            .registerModule(
+                new SimpleModule()
+                    .addDeserializer(License.class, new LicenseSerde.LicenseJsonDeserializer()));
   }
 
   public void create(Validation v) {

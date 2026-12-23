@@ -13,6 +13,7 @@
  */
 package org.gbif.orchestrator.ws.persistence;
 
+import org.gbif.api.vocabulary.License;
 import org.gbif.orchestrator.ws.api.FileFormat;
 import org.gbif.orchestrator.ws.api.Metrics;
 import org.gbif.orchestrator.ws.api.Validation;
@@ -123,6 +124,35 @@ class ValidationRepositoryTest {
 
     assertEquals(4, repository.count(null, all));
     assertTrue(repository.get(deleted).orElseThrow().getDeleted() != null);
+  }
+
+  /** Datasets as stored on test: licence as a URL or enum name, ISO dates, nulls left out. */
+  @Test
+  void readsStoredDatasetsWithLicenceUrlsOrNames() {
+    UUID url = created("alice", Status.FINISHED, "2026-01-01T00:00:00Z");
+    UUID name = created("alice", Status.FINISHED, "2026-01-02T00:00:00Z");
+    storeDataset(
+        url,
+        """
+        {"license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+         "pubDate": "2026-11-27T00:00:00.000+00:00",
+         "temporalCoverages": [{"@type": "range", "start": "2008-01-02T00:00:00.000+00:00",
+                                "end": "2024-12-31T00:00:00.000+00:00"}]}
+        """);
+    storeDataset(name, "{\"license\": \"CC0_1_0\", \"version\": \"4.14\"}");
+
+    assertEquals(License.CC_BY_NC_4_0, repository.get(url).orElseThrow().getDataset().getLicense());
+    assertEquals(License.CC0_1_0, repository.get(name).orElseThrow().getDataset().getLicense());
+    assertEquals(
+        List.of(name, url),
+        keys(repository.list("alice", ValidationSearchRequest.builder().build())));
+  }
+
+  private void storeDataset(UUID key, String json) {
+    jdbc.sql("UPDATE validation SET dataset = :dataset WHERE key = :key")
+        .param("dataset", json)
+        .param("key", key)
+        .update();
   }
 
   private static List<UUID> keys(List<Validation> validations) {
